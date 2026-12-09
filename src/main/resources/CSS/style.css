@@ -1,0 +1,45 @@
+.welcome-root {
+    -fx-background-image: url("../Images/yangon.jpg");
+    -fx-background-size: cover;
+    -fx-background-position: center;
+    -fx-background-color: #0B1120;
+}
+
+.welcome-content {
+    -fx-background-color: rgba(5, 15, 35, 0.72);
+    -fx-padding: 60;
+    -fx-background-radius: 15;
+}
+
+.main-title {
+    -fx-text-fill: white;
+    -fx-font-size: 48px;
+    -fx-font-weight: bold;
+}
+
+.subtitle {
+    -fx-text-fill: #38BDF8;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-letter-spacing: 3px;
+}
+
+.enter-button {
+    -fx-background-color: #2563EB;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 16 40;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.enter-button:hover {
+    -fx-background-color: #38BDF8;
+}
+
+.footer {
+    -fx-text-fill: #CBD5E1;
+    -fx-font-size: 10px;
+    -fx-padding: 20;
+}

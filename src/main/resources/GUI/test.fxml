@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane xmlns="http://javafx.com/javafx/24.0.2"
+            xmlns:fx="http://javafx.com/fxml/1"
+            prefWidth="900"
+            prefHeight="550"
+            style="-fx-background-color: #1B1B1B;">
+
+    <VBox alignment="CENTER" spacing="20"
+          AnchorPane.topAnchor="0"
+          AnchorPane.bottomAnchor="0"
+          AnchorPane.leftAnchor="0"
+          AnchorPane.rightAnchor="0">
+
+        <Label text="RANGOON VISION"
+               style="-fx-text-fill: #F1E194;
+                      -fx-font-size: 32px;
+                      -fx-font-weight: bold;"/>
+
+        <Label text="JavaFX + FXML Successfully Connected"
+               style="-fx-text-fill: white;
+                      -fx-font-size: 16px;"/>
+
+        <Button text="TEST BUTTON"
+                style="-fx-background-color: #5B0E14;
+                       -fx-text-fill: white;
+                       -fx-padding: 12 30;
+                       -fx-font-size: 14px;"/>
+
+    </VBox>
+
+</AnchorPane>

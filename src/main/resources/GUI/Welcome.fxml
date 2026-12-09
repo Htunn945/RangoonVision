@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane fx:id="welcomeRoot"
+           xmlns="http://javafx.com/javafx/24"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="Controller.WelcomeController"
+           prefWidth="1200"
+           prefHeight="760"
+           stylesheets="@../CSS/style.css"
+           styleClass="welcome-root">
+
+    <!-- Center Content -->
+    <VBox alignment="CENTER"
+          spacing="16"
+          pickOnBounds="false"
+          styleClass="welcome-content">
+
+        <Label text="• YANGON BUS SERVICE • GPS TELEMETRY ACTIVE"
+               style="-fx-background-color: rgba(15, 23, 42, 0.72);
+                      -fx-text-fill: #93C5FD;
+                      -fx-font-size: 10px;
+                      -fx-font-weight: bold;
+                      -fx-padding: 6 14 6 14;
+                      -fx-background-radius: 20;
+                      -fx-border-color: rgba(96, 165, 250, 0.28);
+                      -fx-border-radius: 20;"/>
+
+        <Label text="RANGOON VISION"
+               styleClass="main-title"/>
+
+        <Label text="Smart YBS Transportation System"
+               styleClass="subtitle"/>
+
+        <Region prefHeight="14"/>
+
+        <Button text="ENTER SYSTEM  →"
+                onAction="#enterSystem"
+                styleClass="enter-button"/>
+
+    </VBox>
+
+    <!-- Top Bar: Left RV Badge + Right Mini Settings Button -->
+    <HBox alignment="CENTER_LEFT" pickOnBounds="false" StackPane.alignment="TOP_CENTER">
+        <padding>
+            <Insets top="18" right="24" bottom="12" left="24"/>
+        </padding>
+
+        <HBox spacing="10" alignment="CENTER_LEFT" pickOnBounds="false">
+            <Label text="RV"
+                   style="-fx-background-color: rgba(37,99,235,0.28);
+                          -fx-text-fill: #93C5FD;
+                          -fx-font-weight: bold;
+                          -fx-font-size: 13px;
+                          -fx-min-width: 34; -fx-min-height: 34;
+                          -fx-alignment: CENTER;
+                          -fx-background-radius: 9;
+                          -fx-border-color: rgba(96,165,250,0.45);
+                          -fx-border-radius: 9;"/>
+            <VBox spacing="1">
+                <Label text="RANGOON VISION"
+                       style="-fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 12.5px;"/>
+                <Label text="SMART YBS PORTAL"
+                       style="-fx-text-fill: #64748B; -fx-font-weight: bold; -fx-font-size: 9.5px;"/>
+            </VBox>
+        </HBox>
+
+        <Region HBox.hgrow="ALWAYS" pickOnBounds="false"/>
+
+        <Button fx:id="btnSettings"
+                text="☰"
+                onAction="#handleToggleTheme"
+                style="-fx-background-color: #1E293B;
+                       -fx-text-fill: #FFFFFF;
+                       -fx-font-size: 15px;
+                       -fx-font-weight: bold;
+                       -fx-min-width: 38; -fx-min-height: 38;
+                       -fx-max-width: 38; -fx-max-height: 38;
+                       -fx-background-radius: 19;
+                       -fx-border-color: #60A5FA;
+                       -fx-border-width: 1.5;
+                       -fx-border-radius: 19;
+                       -fx-cursor: hand;"/>
+    </HBox>
+
+</StackPane>

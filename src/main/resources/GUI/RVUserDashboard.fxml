@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.web.WebView?>
+
+<BorderPane prefHeight="760.0" prefWidth="1280.0"
+            style="-fx-background-color: #040B16;"
+            xmlns="http://javafx.com/javafx/24"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="Controller.RVUserDashboardController">
+
+    <!-- Left Route Filter Rail -->
+    <left>
+        <VBox alignment="TOP_CENTER" spacing="8.0"
+              style="-fx-background-color: #08142C; -fx-border-color: rgba(243, 152, 56, 0.25); -fx-border-width: 0 1 0 0; -fx-padding: 14 8 14 8;">
+            <Label text="RV"
+                   style="-fx-background-color: linear-gradient(to bottom right, #F39838, #F39821); -fx-text-fill: #040B16; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 7 11 7 11; -fx-background-radius: 10; -fx-border-color: #F1E194; -fx-border-radius: 10;" />
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="NEVER" VBox.vgrow="ALWAYS"
+                        style="-fx-background-color: transparent; -fx-background: transparent;">
+                <VBox fx:id="routeFilterRail" alignment="TOP_CENTER" spacing="7.0"
+                      style="-fx-background-color: transparent;" />
+            </ScrollPane>
+        </VBox>
+    </left>
+
+    <!-- Center Real-Time Map -->
+    <center>
+        <StackPane style="-fx-background-color: #040B16;">
+            <WebView fx:id="mapWebView" />
+            <HBox alignment="BOTTOM_LEFT" maxHeight="-Infinity" maxWidth="-Infinity" spacing="12.0"
+                  StackPane.alignment="BOTTOM_LEFT"
+                  style="-fx-padding: 0 0 10 14;">
+                <Label text="Rangoon Vision • Live YBS Telemetry"
+                       style="-fx-background-color: rgba(8, 20, 44, 0.90); -fx-text-fill: #F1E194; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 4 10 4 10; -fx-background-radius: 6; -fx-border-color: rgba(243, 152, 56, 0.35); -fx-border-radius: 6;" />
+            </HBox>
+        </StackPane>
+    </center>
+
+    <!-- Right Stop & Upcoming Arrivals Panel -->
+    <right>
+        <VBox prefWidth="375.0" spacing="10.0"
+              style="-fx-background-color: #08142C; -fx-border-color: rgba(243, 152, 56, 0.25); -fx-border-width: 0 0 0 1; -fx-padding: 16 16 12 16;">
+
+            <!-- Stop Header -->
+            <VBox spacing="2.0">
+                <Label fx:id="lblStopTitle" text="Sule Pagoda Stop"
+                       style="-fx-text-fill: #FFFFFF; -fx-font-size: 19px; -fx-font-weight: bold;" />
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <Label fx:id="lblStopMeta" text="Stop #000001"
+                           style="-fx-text-fill: #F1E194; -fx-font-size: 12px; -fx-font-weight: bold;" />
+                    <Label text="●" style="-fx-text-fill: #F39838; -fx-font-size: 10px;" />
+                </HBox>
+                <Label fx:id="lblLastUpdated" text="Last updated: syncing..."
+                       style="-fx-text-fill: #94A3B8; -fx-font-size: 11px; -fx-padding: 4 0 0 0;" />
+            </VBox>
+
+            <!-- Search Box -->
+            <TextField fx:id="txtSearchRoutes" promptText="Search routes or destinations..."
+                       style="-fx-background-color: #0b0f19; -fx-text-fill: #FFFFFF; -fx-prompt-text-fill: #64748B; -fx-font-size: 12.5px; -fx-padding: 9 12 9 12; -fx-background-radius: 9; -fx-border-color: rgba(243, 152, 56, 0.35); -fx-border-radius: 9;" />
+
+            <!-- Summary Line -->
+            <Label fx:id="lblRouteSummary" text="All YBS routes • 0 live trips"
+                   style="-fx-text-fill: #F1E194; -fx-font-size: 11.5px; -fx-font-weight: bold;" />
+
+            <!-- Arrivals List -->
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED" VBox.vgrow="ALWAYS"
+                        style="-fx-background-color: transparent; -fx-background: transparent;">
+                <VBox fx:id="arrivalsContainer" spacing="8.0"
+                      style="-fx-background-color: transparent;">
+                    <padding>
+                        <Insets bottom="6.0" right="2.0" />
+                    </padding>
+                </VBox>
+            </ScrollPane>
+
+            <!-- Footer Bar -->
+            <HBox alignment="CENTER_LEFT"
+                  style="-fx-border-color: rgba(243, 152, 56, 0.25); -fx-border-width: 1 0 0 0; -fx-padding: 8 2 2 2;">
+                <Label fx:id="lblFooterLeft" text="0 active departures"
+                       style="-fx-text-fill: #94A3B8; -fx-font-size: 11px;" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="lblFooterRight" text="3s real-time sync"
+                       style="-fx-text-fill: #F39838; -fx-font-size: 11px; -fx-font-weight: bold;" />
+            </HBox>
+        </VBox>
+    </right>
+
+</BorderPane>
