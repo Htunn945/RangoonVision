@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane fx:id="favAnchorPane" prefHeight="651.0" prefWidth="793.0" styleClass="page-root" stylesheets="@../RVModel/desgin.css" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Controller.UserDashboardRouteBusStopController">
+    <children>
+        <VBox fx:id="favMainVBox" spacing="14.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+            <padding>
+                <Insets bottom="24.0" left="26.0" right="26.0" top="24.0" />
+            </padding>
+            <children>
+
+                <!-- Scroll လုပ်တဲ့အခါ မရွေ့ဘဲ အပေါ်မှာ Fixed ရှိနေမယ့် Header -->
+                <HBox alignment="CENTER_LEFT" maxWidth="Infinity" prefHeight="56.0" spacing="12.0" styleClass="top-bar">
+                    <children>
+                        <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                            <children>
+                                <Label fx:id="lblStopsTitle" styleClass="title" text="Bus Stops">
+                                    <font>
+                                        <Font name="System Bold" size="21.0" />
+                                    </font>
+                                </Label>
+                                <Label fx:id="lblStopsSubtitle" styleClass="subtitle" text="Select or search a bus route to view details">
+                                    <font>
+                                        <Font size="11.5" />
+                                    </font>
+                                </Label>
+                            </children>
+                        </VBox>
+
+                        <Region HBox.hgrow="ALWAYS" />
+
+                        <Button fx:id="btnBackToRoutes" mnemonicParsing="false" onAction="#handleBack" prefHeight="37.0" prefWidth="103.0" styleClass="secondary-btn" text="← Back">
+                            <HBox.margin>
+                                <Insets right="6.0" />
+                            </HBox.margin>
+                        </Button>
+                    </children>
+                </HBox>
+
+                <!-- အောက်ပိုင်း Card List တွေသာ Scroll ဖြစ်မယ့် ScrollPane -->
+                <ScrollPane fx:id="BusStopsScrollPane" fitToWidth="true" hbarPolicy="NEVER" styleClass="route-scroll-pane" vbarPolicy="AS_NEEDED" VBox.vgrow="ALWAYS">
+                    <content>
+                        <VBox fx:id="favListContainer" maxWidth="1.7976931348623157E308" spacing="12.0" styleClass="route-list-container">
+                            <padding>
+                                <Insets bottom="8.0" left="2.0" right="6.0" top="4.0" />
+                            </padding>
+                        </VBox>
+                    </content>
+                </ScrollPane>
+
+            </children>
+        </VBox>
+    </children>
+</AnchorPane>

@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane fx:id="profileAnchorPane" prefHeight="533.0" prefWidth="800.0" styleClass="page-root" stylesheets="@../RVModel/desgin.css" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Controller.UserProfileController">
+    <children>
+        <VBox fx:id="profileMainVBox" spacing="16.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+            <padding>
+                <Insets bottom="24.0" left="26.0" right="26.0" top="24.0" />
+            </padding>
+            <children>
+
+                <!-- Fixed Header -->
+                <VBox spacing="4.0">
+                    <children>
+                        <Label styleClass="title" text="My Profile">
+                            <font>
+                                <Font name="System Bold" size="21.0" />
+                            </font>
+                        </Label>
+                        <Label styleClass="subtitle" text="View your personal details and account information">
+                            <font>
+                                <Font size="11.5" />
+                            </font>
+                        </Label>
+                    </children>
+                </VBox>
+
+                <!-- Scrollable Profile Content -->
+                <ScrollPane fx:id="profileScrollPane" fitToWidth="true" hbarPolicy="NEVER" prefHeight="490.0" prefWidth="699.0" styleClass="route-scroll-pane" vbarPolicy="AS_NEEDED" VBox.vgrow="ALWAYS">
+                    <content>
+                        <VBox maxWidth="1.7976931348623157E308" spacing="4.0" styleClass="profile-card">
+                            <padding>
+                                <Insets bottom="26.0" left="26.0" right="26.0" top="26.0" />
+                            </padding>
+                            <children>
+
+                                <!-- Top Identity Banner -->
+                                <HBox alignment="CENTER_LEFT" spacing="18.0">
+                                    <children>
+                                        <StackPane prefHeight="76.0" prefWidth="76.0" styleClass="profile-avatar-box">
+                                            <children>
+                                                <ImageView fx:id="imgProfile" fitHeight="76.0" fitWidth="76.0" pickOnBounds="true" preserveRatio="true" />
+                                            </children>
+                                        </StackPane>
+
+                                        <VBox spacing="4.0">
+                                            <children>
+                                                <Label fx:id="lblHeaderName" styleClass="title" text="User Name">
+                                                    <font>
+                                                        <Font name="System Bold" size="18.0" />
+                                                    </font>
+                                                </Label>
+                                                <Label fx:id="lblHeaderEmail" styleClass="subtitle" text="user@example.com" />
+                                                <Label fx:id="lblUserRole" styleClass="profile-badge" text="Passenger Account" />
+                                            </children>
+                                        </VBox>
+
+                                        <Region HBox.hgrow="ALWAYS" />
+
+                                        <Button fx:id="btnEditProfile" mnemonicParsing="false" onAction="#clickEditProfile" styleClass="secondary-btn" text="Edit Profile" />
+                                    </children>
+                                </HBox>
+
+                                <Pane prefHeight="1.0" styleClass="divider" />
+
+                                <!-- Personal Information Section -->
+                                <VBox spacing="14.0">
+                                    <children>
+                                        <Label styleClass="profile-section-title" text="Personal Information">
+                                            <font>
+                                                <Font name="System Bold" size="14.0" />
+                                            </font>
+                                        </Label>
+
+                                        <GridPane hgap="24.0" vgap="16.0">
+                                            <columnConstraints>
+                                                <ColumnConstraints hgrow="SOMETIMES" minWidth="150.0" percentWidth="50.0" />
+                                                <ColumnConstraints hgrow="SOMETIMES" minWidth="150.0" percentWidth="50.0" />
+                                            </columnConstraints>
+                                            <rowConstraints>
+                                                <RowConstraints vgrow="SOMETIMES" />
+                                                <RowConstraints vgrow="SOMETIMES" />
+                                            </rowConstraints>
+                                            <children>
+                                                <VBox spacing="4.0" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                                    <children>
+                                                        <Label styleClass="profile-field-label" text="Username" />
+                                                        <Label fx:id="lblUsername" styleClass="profile-value-label" text="-" />
+                                                    </children>
+                                                </VBox>
+
+                                                <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                                    <children>
+                                                        <Label styleClass="profile-field-label" text="Email Address" />
+                                                        <Label fx:id="lblEmail" styleClass="profile-value-label" text="-" />
+                                                    </children>
+                                                </VBox>
+
+                                                <VBox spacing="4.0" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                                    <children>
+                                                        <Label styleClass="profile-field-label" text="Phone Number" />
+                                                        <Label fx:id="lblPhone" styleClass="profile-value-label" text="-" />
+                                                    </children>
+                                                </VBox>
+
+                                                <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                                    <children>
+                                                        <Label styleClass="profile-field-label" text="Member Since" />
+                                                        <Label fx:id="lblJoinedDate" styleClass="profile-value-label" text="-" />
+                                                    </children>
+                                                </VBox>
+                                            </children>
+                                        </GridPane>
+                                    </children>
+                                </VBox>
+
+                                <Pane prefHeight="1.0" styleClass="divider" />
+
+                                <!-- Security & Account Actions -->
+                                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                    <children>
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Button fx:id="logoutBtn" mnemonicParsing="false" onAction="#handleLogout" styleClass="logout-btn" text=" Log Out">
+                                            <graphic>
+                                                <SVGPath content="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" scaleX="0.75" scaleY="0.75" styleClass="logout-icon" />
+                                            </graphic>
+                                            <font>
+                                                <Font name="System Bold" />
+                                            </font>
+                                        </Button>
+                                    </children>
+                                </HBox>
+
+                            </children>
+                        </VBox>
+                    </content>
+                </ScrollPane>
+
+            </children>
+        </VBox>
+    </children>
+</AnchorPane>

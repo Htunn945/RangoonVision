@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane fx:id="mainPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+            prefHeight="657.0" prefWidth="1050.0" styleClass="page-root"
+            stylesheets="@../RVModel/desgin.css"
+            xmlns="http://javafx.com/javafx/24" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="Controller.UserMainController">
+
+    <!-- ============ LEFT SIDEBAR ============ -->
+    <left>
+        <VBox prefHeight="657.0" prefWidth="215.0" styleClass="sidebar" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets bottom="22.0" left="20.0" right="20.0" top="26.0" />
+            </padding>
+            <children>
+                <AnchorPane prefHeight="91.0" prefWidth="202.0">
+                    <children>
+                        <Label layoutX="122.0" layoutY="46.0" styleClass="vision" text="Vision">
+                            <font>
+                                <Font name="Felix Titling" size="24.0" />
+                            </font>
+                        </Label>
+                        <Label fx:id="lblLogoTitle1" layoutX="79.0" layoutY="21.0" styleClass="rangoon" text="Rangoon">
+                            <font>
+                                <Font name="Felix Titling" size="21.0" />
+                            </font>
+                        </Label>
+                        <ImageView fx:id="imgView" fitHeight="86.0" fitWidth="92.0" layoutX="2.0" layoutY="1.0"
+                                   pickOnBounds="true" preserveRatio="true" />
+                    </children>
+                </AnchorPane>
+
+                <Pane prefHeight="22.0" />
+                <Pane prefHeight="1.0" styleClass="divider" />
+                <Pane prefHeight="20.0" />
+
+                <Label styleClass="menu-header" text="MENU">
+                    <font>
+                        <Font name="System Bold" size="9.0" />
+                    </font>
+                </Label>
+                <Pane prefHeight="8.0" />
+
+                <!-- Navigation -->
+                <VBox prefHeight="204.0" prefWidth="202.0" spacing="4.0">
+                    <children>
+                        <Button fx:id="btnHome" alignment="CENTER_LEFT" maxWidth="1.7693e+308" onAction="#clickHome"
+                                prefHeight="37.0" prefWidth="155.0" styleClass="nav-btn" text="Home">
+                            <graphic>
+                                <SVGPath content="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" scaleX="0.75" scaleY="0.75" styleClass="nav-icon" />
+                            </graphic>
+                            <font>
+                                <Font size="13.5" />
+                            </font>
+                        </Button>
+
+                        <Button fx:id="btnRoute" alignment="CENTER_LEFT" maxWidth="1.7693e+308" onAction="#clickRoute"
+                                prefHeight="38.0" prefWidth="216.0" styleClass="nav-btn" text="Routes">
+                            <graphic>
+                                <SVGPath content="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 17l-6-2.11V7l6 2.11V17z" scaleX="0.75" scaleY="0.75" styleClass="nav-icon" />
+                            </graphic>
+                            <font>
+                                <Font size="13.5" />
+                            </font>
+                        </Button>
+
+                        <Button fx:id="btnprofile" alignment="CENTER_LEFT" maxWidth="1.7693e+308" onAction="#clickprofile"
+                                styleClass="nav-btn" text="Profile">
+                            <graphic>
+                                <SVGPath content="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" scaleX="0.75" scaleY="0.75" styleClass="nav-icon" />
+                            </graphic>
+                            <font>
+                                <Font size="13.5" />
+                            </font>
+                        </Button>
+
+                        <Button fx:id="btnSetting" alignment="CENTER_LEFT" maxWidth="1.7693e+308" onAction="#clicksetting"
+                                styleClass="nav-btn" text="Settings">
+                            <graphic>
+                                <SVGPath content="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" scaleX="0.72" scaleY="0.72" styleClass="nav-icon" />
+                            </graphic>
+                            <font>
+                                <Font size="13.5" />
+                            </font>
+                        </Button>
+
+                        <Button fx:id="btnLogout" alignment="CENTER_LEFT" maxWidth="1.7693e+308" onAction="#clickLogout"
+                                styleClass="nav-btn" text="Logout">
+                            <graphic>
+                                <SVGPath content="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" scaleX="0.75" scaleY="0.75" styleClass="nav-icon" />
+                            </graphic>
+                            <font>
+                                <Font size="13.5" />
+                            </font>
+                        </Button>
+                    </children>
+                </VBox>
+
+                <Pane VBox.vgrow="ALWAYS" />
+
+                <!-- Account card -->
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="account-card">
+                    <children>
+                        <ImageView fx:id="imgAvatar" fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="false">
+                            <clip>
+                                <Circle centerX="20.0" centerY="20.0" radius="20.0" />
+                            </clip>
+                        </ImageView>
+                        <VBox spacing="1">
+                            <children>
+                                <Label fx:id="lblAccountName" styleClass="account-name" text="UserName">
+                                    <font>
+                                        <Font name="System Bold" size="11.5" />
+                                    </font>
+                                </Label>
+                                <Label fx:id="lblAccountRole" styleClass="account-role" text="Passenger">
+                                    <font>
+                                        <Font size="10.0" />
+                                    </font>
+                                </Label>
+                            </children>
+                        </VBox>
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </left>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <center>
+        <ScrollPane fx:id="homepane" fitToHeight="true" fitToWidth="true" prefHeight="657.0" prefWidth="835.0"
+                    styleClass="page-root" BorderPane.alignment="CENTER">
+            <content>
+                <VBox spacing="18" styleClass="page-root">
+                    <padding>
+                        <Insets bottom="26.0" left="26.0" right="26.0" top="26.0" />
+                    </padding>
+                    <children>
+
+                        <!-- Top bar: greeting + search + theme -->
+                        <HBox alignment="CENTER_LEFT" spacing="16">
+                            <children>
+                                <VBox spacing="3">
+                                    <children>
+                                        <HBox alignment="CENTER_LEFT" spacing="8">
+                                            <children>
+                                                <Label fx:id="lblGreeting" styleClass="title" text="Hello, UserName">
+                                                    <font>
+                                                        <Font name="System Bold" size="21.0" />
+                                                    </font>
+                                                </Label>
+                                                <Label text="👋" textFill="#f38983">
+                                                    <font>
+                                                        <Font size="17.0" />
+                                                    </font>
+                                                </Label>
+                                            </children>
+                                        </HBox>
+                                        <Label styleClass="subtitle" text="Track your bus in real-time">
+                                            <font>
+                                                <Font size="11.5" />
+                                            </font>
+                                        </Label>
+                                    </children>
+                                </VBox>
+
+                                <Pane HBox.hgrow="ALWAYS" />
+
+                                <TextField fx:id="txtsearch" onAction="#clicksearch" prefHeight="40.0" prefWidth="268.0"
+                                           promptText="Search bus route (e.g. YBS 58)..." styleClass="search-input" />
+                                <Button fx:id="btnmode" mnemonicParsing="false" onAction="#clickmode"
+                                        prefHeight="36.0" prefWidth="90.0" styleClass="theme-toggle-btn" text="☀  Dark" />
+                            </children>
+                        </HBox>
+
+                        <!-- Middle row: live bus + map -->
+                        <HBox prefHeight="185.0" spacing="16">
+                            <children>
+
+                                <!-- Active bus card -->
+                                <VBox spacing="13" styleClass="surface-card" HBox.hgrow="ALWAYS">
+                                    <children>
+                                        <HBox alignment="CENTER_LEFT" spacing="8" styleClass="active-route-banner">
+                                            <children>
+                                                <Label fx:id="lblActiveRouteNum" styleClass="active-route-num" text="YBS 58">
+                                                    <font>
+                                                        <Font name="System Bold" size="13.0" />
+                                                    </font>
+                                                </Label>
+                                                <Label fx:id="lblLiveBadge" styleClass="live-badge" text="LIVE" />
+                                                <Pane HBox.hgrow="ALWAYS" />
+                                                <Label fx:id="lblActiveRouteName" styleClass="active-route-name"
+                                                       text="Thakhin Mya Park → Thakhin Mya Park">
+                                                    <font>
+                                                        <Font size="11.0" />
+                                                    </font>
+                                                </Label>
+                                            </children>
+                                        </HBox>
+
+                                        <HBox alignment="BOTTOM_LEFT" spacing="10">
+                                            <children>
+                                                <Label fx:id="lblActiveEta" styleClass="active-eta" text="5 min" textFill="WHITE">
+                                                    <font>
+                                                        <Font name="System Bold" size="30.0" />
+                                                    </font>
+                                                </Label>
+                                                <Pane HBox.hgrow="ALWAYS" />
+                                                <Label fx:id="lblActiveStatus" styleClass="status-pill-ontime" text="On time" />
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </VBox>
+
+                                <!-- Map preview with live canvas -->
+                                <StackPane fx:id="mapPreviewPane" minWidth="280.0" prefHeight="185.0" prefWidth="330.0"
+                                           styleClass="map-preview-card">
+                                    <children>
+                                        <Canvas fx:id="miniMapCanvas" width="320.0" height="175.0" mouseTransparent="true" />
+                                    </children>
+                                </StackPane>
+                            </children>
+                        </HBox>
+
+                        <!-- Bottom row: route details + upcoming buses -->
+                        <HBox spacing="16" VBox.vgrow="ALWAYS">
+                            <children>
+
+                                <!-- Route details -->
+                                <VBox prefWidth="340.0" spacing="14" styleClass="surface-card" HBox.hgrow="ALWAYS">
+                                    <children>
+                                        <HBox alignment="CENTER_LEFT" spacing="8">
+                                            <children>
+                                                <VBox spacing="1">
+                                                    <children>
+                                                        <Label styleClass="title" text="Route Details">
+                                                            <font>
+                                                                <Font name="System Bold" size="13.5" />
+                                                            </font>
+                                                        </Label>
+                                                        <Label fx:id="lblDetailSubtitle" styleClass="subtitle"
+                                                               text="YBS 58  ·  Thakhin Mya Park Loop">
+                                                            <font>
+                                                                <Font size="10.0" />
+                                                            </font>
+                                                        </Label>
+                                                    </children>
+                                                </VBox>
+                                                <Pane HBox.hgrow="ALWAYS" />
+                                                <Label fx:id="lblStopsCount" styleClass="stops-badge" text="28 stops" />
+                                            </children>
+                                        </HBox>
+
+                                        <ScrollPane fitToWidth="true" prefHeight="250.0"
+                                                    style="-fx-background-color: transparent; -fx-background: transparent;">
+                                            <content>
+                                                <VBox fx:id="vboxTimelineStops" spacing="8.0" />
+                                            </content>
+                                        </ScrollPane>
+
+                                        <Label fx:id="lblUpdatedCaption" styleClass="updated-caption" text="Simulated ETA • Synced with Driver">
+                                            <font>
+                                                <Font size="9.5" />
+                                            </font>
+                                        </Label>
+                                    </children>
+                                </VBox>
+
+                                <!-- Upcoming buses -->
+                                <VBox prefWidth="340.0" spacing="12" styleClass="surface-card" HBox.hgrow="ALWAYS">
+                                    <children>
+                                        <HBox alignment="CENTER_LEFT" spacing="8">
+                                            <children>
+                                                <Label styleClass="title" text="Upcoming Buses">
+                                                    <font>
+                                                        <Font name="System Bold" size="13.5" />
+                                                    </font>
+                                                </Label>
+                                                <Pane HBox.hgrow="ALWAYS" />
+                                            </children>
+                                        </HBox>
+
+                                        <ScrollPane fitToWidth="true" prefHeight="270.0"
+                                                    style="-fx-background-color: transparent; -fx-background: transparent;">
+                                            <content>
+                                                <VBox fx:id="upcomingBusesContainer" spacing="8.0" />
+                                            </content>
+                                        </ScrollPane>
+                                    </children>
+                                </VBox>
+
+                            </children>
+                        </HBox>
+
+                    </children>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+
+</BorderPane>

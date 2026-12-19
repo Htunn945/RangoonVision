@@ -294,10 +294,11 @@ public class RVForgotPasswordController {
     }
 
     private boolean isEmailRegistered(String email) {
-        String sql = "SELECT user_id FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1";
+        String cleanEmail = email == null ? "" : email.trim().toLowerCase();
+        String sql = "SELECT user_id FROM users WHERE LOWER(TRIM(email)) = ? LIMIT 1";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setString(1, email);
+            pstmt.setString(1, cleanEmail);
             try (ResultSet rs = pstmt.executeQuery()) {
                 return rs.next();
             }
@@ -309,13 +310,14 @@ public class RVForgotPasswordController {
     }
 
     private boolean updatePasswordInDatabase(String email, String plainNewPassword) {
-        String sql = "UPDATE users SET password = ? WHERE LOWER(email) = LOWER(?)";
+        String cleanEmail = email == null ? "" : email.trim().toLowerCase();
+        String sql = "UPDATE users SET password = ? WHERE LOWER(TRIM(email)) = ?";
         String securedHash = hashPassword(plainNewPassword);
 
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setString(1, securedHash);
-            pstmt.setString(2, email);
+            pstmt.setString(2, cleanEmail);
             return pstmt.executeUpdate() > 0;
         } catch (SQLException e) {
             RVPopup.showOverlay(forgotRoot, "Database Error",

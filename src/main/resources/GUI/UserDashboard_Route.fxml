@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="650.0" prefWidth="1000.0" styleClass="page-root" stylesheets="@../RVModel/desgin.css" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Controller.UserDashboardRouteController">
+    <children>
+        <StackPane fx:id="routeViewContainer" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+            <children>
+                <VBox fx:id="mainContentVBox" spacing="14.0">
+                    <padding>
+                        <Insets bottom="20.0" left="24.0" right="24.0" top="20.0" />
+                    </padding>
+
+                    <!-- Fixed Header + Search Bar -->
+                    <HBox alignment="CENTER_LEFT" prefHeight="56.0" prefWidth="952.0" spacing="16.0" styleClass="top-bar">
+                        <VBox spacing="4.0">
+                            <children>
+                                <Label styleClass="title" text="Bus Routes">
+                                    <font>
+                                        <Font name="System Bold" size="21.0" />
+                                    </font>
+                                </Label>
+                                <Label styleClass="subtitle" text="Select or search a bus route to view details" />
+                            </children>
+                        </VBox>
+
+                        <Region prefHeight="56.0" prefWidth="293.0" HBox.hgrow="ALWAYS" />
+
+                        <TextField fx:id="searchField" prefWidth="281.0" promptText="Search bus route (e.g. YBS 11, YBS 88)..." styleClass="search-input">
+                            <HBox.margin>
+                                <Insets right="15.0" />
+                            </HBox.margin>
+                        </TextField>
+                    </HBox>
+
+                    <!-- Scrollable Route Cards List -->
+                    <ScrollPane fx:id="routeScrollPane" fitToWidth="true" hbarPolicy="NEVER" styleClass="route-scroll-pane" vbarPolicy="AS_NEEDED" VBox.vgrow="ALWAYS">
+                        <content>
+                            <VBox fx:id="routeListContainer" spacing="10.0" styleClass="route-list-container">
+                                <padding>
+                                    <Insets bottom="8.0" left="2.0" right="6.0" top="4.0" />
+                                </padding>
+                                <children>
+                                    <VBox onMouseClicked="#clickRouteCard" spacing="3.0" styleClass="item-card">
+                                        <children>
+                                            <Label styleClass="route-code" text="YBS 88" />
+                                            <Label styleClass="route-name" text="Airport - City Center" />
+                                        </children>
+                                    </VBox>
+
+                                    <VBox onMouseClicked="#clickRouteCard" spacing="3.0" styleClass="item-card">
+                                        <children>
+                                            <Label styleClass="route-code" text="YBS 11" />
+                                            <Label styleClass="route-name" text="South Dagon - Sule" />
+                                        </children>
+                                    </VBox>
+
+                                    <VBox onMouseClicked="#clickRouteCard" spacing="3.0" styleClass="item-card">
+                                        <children>
+                                            <Label styleClass="route-code" text="YBS 20" />
+                                            <Label styleClass="route-name" text="North Dagon - Kyauktada" />
+                                        </children>
+                                    </VBox>
+
+                                    <VBox onMouseClicked="#clickRouteCard" spacing="3.0" styleClass="item-card">
+                                        <children>
+                                            <Label styleClass="route-code" text="YBS 37" />
+                                            <Label styleClass="route-name" text="Hlaing Tharyar - Sule" />
+                                        </children>
+                                    </VBox>
+
+                                    <VBox onMouseClicked="#clickRouteCard" spacing="3.0" styleClass="item-card">
+                                        <children>
+                                            <Label styleClass="route-code" text="YBS 58" />
+                                            <Label styleClass="route-name" text="Shwe Pyi Thar - Sule" />
+                                        </children>
+                                    </VBox>
+
+                                    <VBox onMouseClicked="#clickRouteCard" spacing="3.0" styleClass="item-card">
+                                        <children>
+                                            <Label styleClass="route-code" text="YBS 72" />
+                                            <Label styleClass="route-name" text="Thaketa - Bogyoke Market" />
+                                        </children>
+                                    </VBox>
+
+                                    <VBox onMouseClicked="#clickRouteCard" spacing="3.0" styleClass="item-card">
+                                        <children>
+                                            <Label styleClass="route-code" text="YBS 96" />
+                                            <Label styleClass="route-name" text="Mingalardon - Insein" />
+                                        </children>
+                                    </VBox>
+
+                                    <VBox onMouseClicked="#clickRouteCard" spacing="3.0" styleClass="item-card">
+                                        <children>
+                                            <Label styleClass="route-code" text="YBS 112" />
+                                            <Label styleClass="route-name" text="Dagon Seikkan - Sule" />
+                                        </children>
+                                    </VBox>
+                                </children>
+                            </VBox>
+                        </content>
+                    </ScrollPane>
+                </VBox>
+            </children>
+        </StackPane>
+    </children>
+</AnchorPane>

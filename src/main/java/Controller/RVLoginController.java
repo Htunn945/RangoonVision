@@ -44,11 +44,31 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Base64;
+import java.util.Locale;
 import java.util.Properties;
 
 public class RVLoginController {
 
+    private record AuthUser(int userId, String name, String email, String role) {}
+
     private static final long OTP_EXPIRY_MS = 2 * 60 * 1000L;
+    private static final String GMAIL_REGEX = "^[a-z0-9._%+-]+@gmail\\.com$";
+
+    private static final String ACTIVE_TAB_STYLE =
+            "-fx-background-color: #1D4ED8; -fx-text-fill: #FFFFFF; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-padding: 6 12 6 12; -fx-background-radius: 8; -fx-cursor: hand;";
+    private static final String INACTIVE_TAB_STYLE =
+            "-fx-background-color: transparent; -fx-text-fill: #93C5FD; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-padding: 6 12 6 12; -fx-background-radius: 8; -fx-cursor: hand;";
+
+    private static final String MODAL_CARD_STYLE =
+            "-fx-background-color: #08142C; -fx-background-radius: 16; -fx-border-color: rgba(96, 165, 250, 0.55); -fx-border-radius: 16; -fx-border-width: 1.2;";
+    private static final String MODAL_INPUT_STYLE =
+            "-fx-background-color: #050E1F; -fx-text-fill: #FFFFFF; -fx-prompt-text-fill: #64748B; -fx-font-size: 15px; -fx-font-weight: bold; -fx-padding: 9 12 9 12; -fx-background-radius: 9; -fx-border-color: rgba(59, 130, 246, 0.45); -fx-border-radius: 9;";
+    private static final String MODAL_RESEND_STYLE =
+            "-fx-background-color: rgba(15, 35, 71, 0.9); -fx-text-fill: #93C5FD; -fx-font-size: 11.5px; -fx-font-weight: bold; -fx-padding: 7 12 7 12; -fx-background-radius: 8; -fx-border-color: rgba(59, 130, 246, 0.40); -fx-border-radius: 8; -fx-cursor: hand;";
+    private static final String MODAL_CANCEL_STYLE =
+            "-fx-background-color: transparent; -fx-text-fill: #94A3B8; -fx-font-size: 12px; -fx-font-weight: bold; -fx-padding: 8 14 8 14; -fx-background-radius: 8; -fx-border-color: rgba(148, 163, 184, 0.35); -fx-border-radius: 8; -fx-cursor: hand;";
+    private static final String MODAL_CONFIRM_STYLE =
+            "-fx-background-color: linear-gradient(to right, #1D4ED8, #2563EB); -fx-text-fill: #FFFFFF; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-padding: 8 16 8 16; -fx-background-radius: 8; -fx-border-color: #60A5FA; -fx-border-radius: 8; -fx-cursor: hand;";
 
     @FXML private StackPane loginRoot;
     @FXML private Pane bgCanvasPane;
@@ -98,11 +118,6 @@ public class RVLoginController {
     private String pendingSignUpEmail;
     private long otpSentMillis;
     private StackPane activeOtpOverlay;
-
-    private static final String ACTIVE_TAB_STYLE =
-            "-fx-background-color: #1D4ED8; -fx-text-fill: #FFFFFF; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-padding: 6 12 6 12; -fx-background-radius: 8; -fx-cursor: hand;";
-    private static final String INACTIVE_TAB_STYLE =
-            "-fx-background-color: transparent; -fx-text-fill: #93C5FD; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-padding: 6 12 6 12; -fx-background-radius: 8; -fx-cursor: hand;";
 
     @FXML
     public void initialize() {
@@ -225,13 +240,14 @@ public class RVLoginController {
 
     @FXML
     private void handleBackToEnter(ActionEvent event) {
+        SessionManager.clear();
         navigateTo(event, "/GUI/RVEnterSystem.fxml", "RVEnterSystem.fxml not found.");
     }
 
     @FXML
     private void handleSubmit(ActionEvent event) {
         String rawEmail = txtEmail.getText() == null ? "" : txtEmail.getText().trim();
-        String email = rawEmail.toLowerCase();
+        String email = rawEmail.toLowerCase(Locale.ROOT);
         String password = getCurrentPassword() == null ? "" : getCurrentPassword();
 
         if (!isValidGmail(email)) {
@@ -309,9 +325,9 @@ public class RVLoginController {
                     (ex != null && ex.getMessage() != null ? ex.getMessage() : "SMTP configuration error"));
         });
 
-        Thread t = new Thread(sendOtpTask, "rv-signup-otp-sender");
-        t.setDaemon(true);
-        t.start();
+        Thread worker = new Thread(sendOtpTask, "rv-signup-otp-sender");
+        worker.setDaemon(true);
+        worker.start();
     }
 
     private void showOtpConfirmWindow(String name, String email, String nrcNo, String phone, String password) {
@@ -329,13 +345,7 @@ public class RVLoginController {
         modalCard.setMaxHeight(Region.USE_PREF_SIZE);
         modalCard.setAlignment(Pos.CENTER_LEFT);
         modalCard.setPadding(new Insets(22.0, 24.0, 22.0, 24.0));
-        modalCard.setStyle(
-                "-fx-background-color: #08142C; " +
-                        "-fx-background-radius: 16; " +
-                        "-fx-border-color: rgba(96, 165, 250, 0.55); " +
-                        "-fx-border-radius: 16; " +
-                        "-fx-border-width: 1.2;"
-        );
+        modalCard.setStyle(MODAL_CARD_STYLE);
         modalCard.setEffect(new DropShadow(26.0, 0.0, 10.0, Color.rgb(0, 0, 0, 0.75)));
 
         Label lblTag = new Label("EMAIL VERIFICATION • OTP CONFIRM");
@@ -350,44 +360,20 @@ public class RVLoginController {
 
         TextField txtOtpInput = new TextField();
         txtOtpInput.setPromptText("Enter 6-digit OTP (e.g. 123456)");
-        txtOtpInput.setStyle(
-                "-fx-background-color: #050E1F; " +
-                        "-fx-text-fill: #FFFFFF; " +
-                        "-fx-prompt-text-fill: #64748B; " +
-                        "-fx-font-size: 15px; " +
-                        "-fx-font-weight: bold; " +
-                        "-fx-padding: 9 12 9 12; " +
-                        "-fx-background-radius: 9; " +
-                        "-fx-border-color: rgba(59, 130, 246, 0.45); " +
-                        "-fx-border-radius: 9;"
-        );
+        txtOtpInput.setStyle(MODAL_INPUT_STYLE);
 
         Label lblOtpFeedback = new Label();
         lblOtpFeedback.setManaged(false);
         lblOtpFeedback.setVisible(false);
         lblOtpFeedback.setWrapText(true);
-        lblOtpFeedback.setStyle("-fx-text-fill: #F87171; -fx-font-size: 12px; -fx-font-weight: bold;");
 
         Button btnResend = new Button("RESEND OTP");
-        btnResend.setStyle(
-                "-fx-background-color: rgba(15, 35, 71, 0.9); " +
-                        "-fx-text-fill: #93C5FD; " +
-                        "-fx-font-size: 11.5px; " +
-                        "-fx-font-weight: bold; " +
-                        "-fx-padding: 7 12 7 12; " +
-                        "-fx-background-radius: 8; " +
-                        "-fx-border-color: rgba(59, 130, 246, 0.40); " +
-                        "-fx-border-radius: 8; " +
-                        "-fx-cursor: hand;"
-        );
+        btnResend.setStyle(MODAL_RESEND_STYLE);
         btnResend.setOnAction(ev -> {
             pendingOtp = String.format("%06d", secureRandom.nextInt(1_000_000));
             otpSentMillis = System.currentTimeMillis();
             btnResend.setDisable(true);
-            lblOtpFeedback.setManaged(true);
-            lblOtpFeedback.setVisible(true);
-            lblOtpFeedback.setStyle("-fx-text-fill: #93C5FD; -fx-font-size: 12px; -fx-font-weight: bold;");
-            lblOtpFeedback.setText("Resending OTP to " + email + "...");
+            setOtpFeedback(lblOtpFeedback, "Resending OTP to " + email + "...", "#93C5FD");
 
             Task<Void> resendTask = new Task<>() {
                 @Override
@@ -398,31 +384,19 @@ public class RVLoginController {
             };
             resendTask.setOnSucceeded(s -> {
                 btnResend.setDisable(false);
-                lblOtpFeedback.setStyle("-fx-text-fill: #4ADE80; -fx-font-size: 12px; -fx-font-weight: bold;");
-                lblOtpFeedback.setText("New OTP sent! Check your inbox.");
+                setOtpFeedback(lblOtpFeedback, "New OTP sent! Check your inbox.", "#4ADE80");
             });
             resendTask.setOnFailed(f -> {
                 btnResend.setDisable(false);
-                lblOtpFeedback.setStyle("-fx-text-fill: #F87171; -fx-font-size: 12px; -fx-font-weight: bold;");
-                lblOtpFeedback.setText("Failed to resend OTP.");
+                setOtpFeedback(lblOtpFeedback, "Failed to resend OTP.", "#F87171");
             });
-            Thread rt = new Thread(resendTask, "rv-signup-otp-resend");
-            rt.setDaemon(true);
-            rt.start();
+            Thread resendThread = new Thread(resendTask, "rv-signup-otp-resend");
+            resendThread.setDaemon(true);
+            resendThread.start();
         });
 
         Button btnCancel = new Button("CANCEL");
-        btnCancel.setStyle(
-                "-fx-background-color: transparent; " +
-                        "-fx-text-fill: #94A3B8; " +
-                        "-fx-font-size: 12px; " +
-                        "-fx-font-weight: bold; " +
-                        "-fx-padding: 8 14 8 14; " +
-                        "-fx-background-radius: 8; " +
-                        "-fx-border-color: rgba(148, 163, 184, 0.35); " +
-                        "-fx-border-radius: 8; " +
-                        "-fx-cursor: hand;"
-        );
+        btnCancel.setStyle(MODAL_CANCEL_STYLE);
         btnCancel.setOnAction(ev -> {
             pendingOtp = null;
             pendingSignUpEmail = null;
@@ -431,82 +405,10 @@ public class RVLoginController {
         });
 
         Button btnConfirmSignUp = new Button("CONFIRM & SIGN UP");
-        btnConfirmSignUp.setStyle(
-                "-fx-background-color: linear-gradient(to right, #1D4ED8, #2563EB); " +
-                        "-fx-text-fill: #FFFFFF; " +
-                        "-fx-font-size: 12.5px; " +
-                        "-fx-font-weight: bold; " +
-                        "-fx-padding: 8 16 8 16; " +
-                        "-fx-background-radius: 8; " +
-                        "-fx-border-color: #60A5FA; " +
-                        "-fx-border-radius: 8; " +
-                        "-fx-cursor: hand;"
-        );
-        btnConfirmSignUp.setOnAction(ev -> {
-            String entered = txtOtpInput.getText() == null ? "" : txtOtpInput.getText().trim();
-            if (entered.isEmpty()) {
-                lblOtpFeedback.setManaged(true);
-                lblOtpFeedback.setVisible(true);
-                lblOtpFeedback.setStyle("-fx-text-fill: #F87171; -fx-font-size: 12px; -fx-font-weight: bold;");
-                lblOtpFeedback.setText("Please enter the 6-digit OTP code.");
-                return;
-            }
-            if (pendingOtp == null || !email.equals(pendingSignUpEmail) ||
-                    System.currentTimeMillis() - otpSentMillis > OTP_EXPIRY_MS) {
-                lblOtpFeedback.setManaged(true);
-                lblOtpFeedback.setVisible(true);
-                lblOtpFeedback.setStyle("-fx-text-fill: #F87171; -fx-font-size: 12px; -fx-font-weight: bold;");
-                lblOtpFeedback.setText("OTP expired after 2 minutes. Click RESEND OTP.");
-                return;
-            }
-            if (!entered.equals(pendingOtp)) {
-                lblOtpFeedback.setManaged(true);
-                lblOtpFeedback.setVisible(true);
-                lblOtpFeedback.setStyle("-fx-text-fill: #F87171; -fx-font-size: 12px; -fx-font-weight: bold;");
-                lblOtpFeedback.setText("Invalid OTP code. Please try again.");
-                return;
-            }
-
-            try {
-                if (emailExists(email)) {
-                    String currentEmailText = txtEmail.getText() == null ? email : txtEmail.getText().trim();
-                    lblOtpFeedback.setManaged(true);
-                    lblOtpFeedback.setVisible(true);
-                    lblOtpFeedback.setStyle("-fx-text-fill: #F87171; -fx-font-size: 12px; -fx-font-weight: bold;");
-                    lblOtpFeedback.setText(currentEmailText + " already exist.");
-                    return;
-                }
-
-                if (registerUserAsUserRole(name, email, nrcNo, phone, password)) {
-                    pendingOtp = null;
-                    pendingSignUpEmail = null;
-                    closeOtpConfirmWindow();
-
-                    EmailNotifier.notifyAdminNewUser(name, email, nrcNo, phone);
-                    switchToLoginMode(null);
-                    txtName.clear();
-                    txtNrcNo.clear();
-                    txtPhone.clear();
-                    txtEmail.setText(email);
-                    txtPassword.clear();
-                    txtPasswordVisible.clear();
-                    txtConfirmPassword.clear();
-                    txtConfirmPasswordVisible.clear();
-                    showSuccess("OTP verified! Account created. You can sign in now.");
-                } else {
-                    lblOtpFeedback.setManaged(true);
-                    lblOtpFeedback.setVisible(true);
-                    lblOtpFeedback.setStyle("-fx-text-fill: #F87171; -fx-font-size: 12px; -fx-font-weight: bold;");
-                    lblOtpFeedback.setText("Failed to save account in database.");
-                }
-            } catch (SQLException sqlEx) {
-                sqlEx.printStackTrace();
-                lblOtpFeedback.setManaged(true);
-                lblOtpFeedback.setVisible(true);
-                lblOtpFeedback.setStyle("-fx-text-fill: #F87171; -fx-font-size: 12px; -fx-font-weight: bold;");
-                lblOtpFeedback.setText("Database error: " + sqlEx.getMessage());
-            }
-        });
+        btnConfirmSignUp.setStyle(MODAL_CONFIRM_STYLE);
+        btnConfirmSignUp.setOnAction(ev -> confirmOtpAndRegister(
+                txtOtpInput, lblOtpFeedback, name, email, nrcNo, phone, password
+        ));
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -522,6 +424,69 @@ public class RVLoginController {
         loginRoot.getChildren().add(activeOtpOverlay);
         backdrop.toFront();
         txtOtpInput.requestFocus();
+    }
+
+    private void confirmOtpAndRegister(
+            TextField txtOtpInput,
+            Label lblOtpFeedback,
+            String name,
+            String email,
+            String nrcNo,
+            String phone,
+            String password
+    ) {
+        String entered = txtOtpInput.getText() == null ? "" : txtOtpInput.getText().trim();
+        if (entered.isEmpty()) {
+            setOtpFeedback(lblOtpFeedback, "Please enter the 6-digit OTP code.", "#F87171");
+            return;
+        }
+        if (pendingOtp == null || !email.equals(pendingSignUpEmail) ||
+                System.currentTimeMillis() - otpSentMillis > OTP_EXPIRY_MS) {
+            setOtpFeedback(lblOtpFeedback, "OTP expired after 2 minutes. Click RESEND OTP.", "#F87171");
+            return;
+        }
+        if (!entered.equals(pendingOtp)) {
+            setOtpFeedback(lblOtpFeedback, "Invalid OTP code. Please try again.", "#F87171");
+            return;
+        }
+
+        try {
+            if (emailExists(email)) {
+                String currentEmailText = txtEmail.getText() == null ? email : txtEmail.getText().trim();
+                setOtpFeedback(lblOtpFeedback, currentEmailText + " already exist.", "#F87171");
+                return;
+            }
+
+            if (registerUserAsUserRole(name, email, nrcNo, phone, password)) {
+                pendingOtp = null;
+                pendingSignUpEmail = null;
+                closeOtpConfirmWindow();
+
+                EmailNotifier.notifyAdminNewUser(name, email, nrcNo, phone);
+                switchToLoginMode(null);
+                txtName.clear();
+                txtNrcNo.clear();
+                txtPhone.clear();
+                txtEmail.setText(email);
+                txtPassword.clear();
+                txtPasswordVisible.clear();
+                txtConfirmPassword.clear();
+                txtConfirmPasswordVisible.clear();
+                showSuccess("OTP verified! Account created. You can sign in now.");
+            } else {
+                setOtpFeedback(lblOtpFeedback, "Failed to save account in database.", "#F87171");
+            }
+        } catch (SQLException sqlEx) {
+            sqlEx.printStackTrace();
+            setOtpFeedback(lblOtpFeedback, "Database error: " + sqlEx.getMessage(), "#F87171");
+        }
+    }
+
+    private void setOtpFeedback(Label label, String text, String colorHex) {
+        label.setManaged(true);
+        label.setVisible(true);
+        label.setStyle("-fx-text-fill: " + colorHex + "; -fx-font-size: 12px; -fx-font-weight: bold;");
+        label.setText(text);
     }
 
     private void closeOtpConfirmWindow() {
@@ -591,34 +556,54 @@ public class RVLoginController {
     }
 
     private void handleSignIn(ActionEvent event, String email, String password) throws SQLException {
-        String role = authenticateAndGetRole(email, password);
-        if (role == null) {
+        AuthUser authUser = authenticateUser(email, password);
+        if (authUser == null) {
             showError("Invalid @gmail.com or password.");
             return;
         }
 
-        String normalizedRole = role.trim().toUpperCase();
-        System.out.println("[RVLogin] email=" + email + ", role=" + normalizedRole);
+        String normalizedRole = authUser.role() == null ? "" : authUser.role().trim().toUpperCase(Locale.ROOT);
+        String displayUsername = (authUser.name() == null || authUser.name().isBlank())
+                ? authUser.email()
+                : authUser.name().trim();
 
-        String targetFxml = switch (normalizedRole) {
-            case "ADMIN" -> "/GUI/RVAdminDashboard.fxml";
-            case "DRIVER" -> "/GUI/RVDriverDashboard.fxml";
-            default -> "/GUI/RVUserDashboard.fxml";
-        };
+        SessionManager.setSession(authUser.userId(), displayUsername, normalizedRole);
 
-        navigateTo(event, targetFxml,
-                "Logged in as " + normalizedRole + ". Create " + targetFxml + " to open this dashboard.");
+        String targetFxml;
+        switch (normalizedRole) {
+            case "ADMIN" -> {
+                targetFxml = "/GUI/RVAdminDashboard.fxml";
+                if (getClass().getResource(targetFxml) == null) {
+                    showError("ADMIN verified, but /GUI/RVAdminDashboard.fxml was not found.");
+                    return;
+                }
+            }
+            case "DRIVER" -> {
+                targetFxml = "/GUI/RVDriverDashboard.fxml";
+                if (getClass().getResource(targetFxml) == null) {
+                    showError("DRIVER verified, but /GUI/RVDriverDashboard.fxml was not found.");
+                    return;
+                }
+            }
+            case "USER" -> targetFxml = "/GUI/UserDashboard.fxml";
+            default -> {
+                showError("Unsupported role in database: " + normalizedRole);
+                return;
+            }
+        }
+
+        navigateTo(event, targetFxml, "Logged in as " + normalizedRole + ". Opening " + targetFxml);
     }
 
     private boolean isValidGmail(String email) {
-        return email != null && email.matches("^[a-z0-9._%+-]+@gmail\\.com$");
+        return email != null && email.matches(GMAIL_REGEX);
     }
 
     private boolean emailExists(String email) throws SQLException {
         String sql = "SELECT user_id FROM users WHERE LOWER(TRIM(email)) = ? LIMIT 1";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, email.trim().toLowerCase());
+            ps.setString(1, email.trim().toLowerCase(Locale.ROOT));
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
@@ -633,7 +618,7 @@ public class RVLoginController {
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, name);
-            ps.setString(2, email.trim().toLowerCase());
+            ps.setString(2, email.trim().toLowerCase(Locale.ROOT));
             ps.setString(3, nrcNo.isEmpty() ? null : nrcNo);
             ps.setString(4, phone.isEmpty() ? null : phone);
             ps.setString(5, hashSha256(plainPassword));
@@ -641,17 +626,25 @@ public class RVLoginController {
         }
     }
 
-    private String authenticateAndGetRole(String email, String plainPassword) throws SQLException {
-        String sql = "SELECT password, role FROM users WHERE LOWER(TRIM(email)) = ? LIMIT 1";
+    private AuthUser authenticateUser(String email, String plainPassword) throws SQLException {
+        String sql = "SELECT user_id, name, email, password, role FROM users WHERE LOWER(TRIM(email)) = ? LIMIT 1";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, email.trim().toLowerCase());
+            ps.setString(1, email.trim().toLowerCase(Locale.ROOT));
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) return null;
                 String dbHash = rs.getString("password");
                 if (dbHash != null && verifyPassword(plainPassword, dbHash.trim())) {
+                    int userId = rs.getInt("user_id");
+                    String name = rs.getString("name");
+                    String dbEmail = rs.getString("email");
                     String dbRole = rs.getString("role");
-                    return dbRole == null ? "USER" : dbRole.trim();
+                    return new AuthUser(
+                            userId,
+                            name == null ? "" : name.trim(),
+                            dbEmail == null ? email : dbEmail.trim(),
+                            dbRole == null ? "" : dbRole.trim()
+                    );
                 }
                 return null;
             }

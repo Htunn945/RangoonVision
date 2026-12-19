@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane fx:id="driverRoot" prefHeight="620.0" prefWidth="980.0"
+            style="-fx-background-color: #040B16;"
+            xmlns="http://javafx.com/javafx/24"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="Controller.RVDriverDashboardController">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12.0"
+              style="-fx-background-color: #08142C; -fx-padding: 16 22 16 22; -fx-border-color: rgba(243, 152, 56, 0.25); -fx-border-width: 0 0 1 0;">
+            <Label text="RANGOON VISION • DRIVER CONSOLE"
+                   style="-fx-text-fill: #F39838; -fx-font-size: 17px; -fx-font-weight: bold;" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button fx:id="btnLogout" onAction="#handleLogout" text="⏏  SIGN OUT" />
+        </HBox>
+    </top>
+
+    <center>
+        <StackPane fx:id="centerStack" style="-fx-background-color: #040B16;">
+            <Canvas fx:id="bgCanvas" mouseTransparent="true" />
+
+            <VBox alignment="CENTER" spacing="22.0" style="-fx-padding: 36;">
+                <VBox maxWidth="640.0" spacing="16.0"
+                      style="-fx-background-color: rgba(8, 20, 44, 0.88); -fx-padding: 26; -fx-background-radius: 14; -fx-border-color: rgba(243, 152, 56, 0.35); -fx-border-radius: 14;">
+
+                    <Label text="SELECT BUS LINE"
+                           style="-fx-text-fill: #94A3B8; -fx-font-size: 11px; -fx-font-weight: bold;" />
+                    <ComboBox fx:id="cmbDriverRoute" maxWidth="Infinity" prefHeight="40.0"
+                              promptText="Select YBS Bus Line" />
+
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <Label text="CURRENT LINE STATUS:"
+                               style="-fx-text-fill: #CBD5E1; -fx-font-size: 12px; -fx-font-weight: bold;" />
+                        <Label fx:id="lblCurrentState" text="STOPPED"
+                               style="-fx-text-fill: #F87171; -fx-font-size: 15px; -fx-font-weight: bold;" />
+                    </HBox>
+
+                    <HBox spacing="14.0" alignment="CENTER">
+                        <Button fx:id="btnStart" onAction="#handleStart" text="▶  START"
+                                HBox.hgrow="ALWAYS" maxWidth="Infinity" prefHeight="48.0" />
+
+                        <Button fx:id="btnMaintenance" onAction="#handleMaintenance" text="🔧  MAINTENANCE"
+                                HBox.hgrow="ALWAYS" maxWidth="Infinity" prefHeight="48.0" />
+
+                        <Button fx:id="btnStop" onAction="#handleStop" text="⏹  STOP"
+                                HBox.hgrow="ALWAYS" maxWidth="Infinity" prefHeight="48.0" />
+                    </HBox>
+
+                    <Label fx:id="lblStatusMsg" text="Select a line and press START, MAINTENANCE, or STOP."
+                           style="-fx-text-fill: #94A3B8; -fx-font-size: 12px; -fx-font-weight: bold;" />
+                </VBox>
+            </VBox>
+        </StackPane>
+    </center>
+
+</BorderPane>
