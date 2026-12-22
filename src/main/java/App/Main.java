@@ -12,7 +12,7 @@ public class Main extends Application {
 
     @Override
     public void start(Stage primaryStage) throws Exception {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/GUI/RVEnterSystem.fxml"));
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/GUI/RVDriverDashBoard.fxml"));
         Parent root = loader.load();
 
         // Window ကို Maximize / Resize လုပ်ရင် Background ပုံပါ လိုက်ကျယ်စေရန်

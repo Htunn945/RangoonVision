@@ -7,28 +7,16 @@ import java.sql.SQLException;
 public class DatabaseConnection {
 
     private static final String URL =
-            "jdbc:mysql://localhost:3306/Rangoon_Vision";
+            System.getenv("DB_URL");
 
-    private static final String USER = "root";
+    private static final String USER =
+            System.getenv("DB_USER");
 
-    private static final String PASSWORD = "icantrememberpassword";
+    private static final String PASSWORD =
+            System.getenv("DB_PASSWORD");
 
-    public static Connection getConnection() {
+    public static Connection getConnection() throws SQLException {
 
-        try {
-            Connection con = DriverManager.getConnection(
-                    URL, USER, PASSWORD
-            );
-
-            System.out.println("Database Connected!");
-
-            return con;
-
-        } catch (SQLException e) {
-
-            e.printStackTrace();
-
-            return null;
-        }
+        return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 }

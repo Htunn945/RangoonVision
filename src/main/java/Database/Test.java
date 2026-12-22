@@ -1,19 +1,32 @@
 package Database;
+
+
 import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.Statement;
 
 public class Test {
 
     public static void main(String[] args) {
 
-        Connection con = DatabaseConnection.getConnection();
+        try (Connection con = DatabaseConnection.getConnection()) {
 
-        if (con != null) {
+            System.out.println("Connected to Aiven Cloud!");
 
-            System.out.println("Connection Success!");
+            Statement stmt = con.createStatement();
 
-        } else {
+            ResultSet rs = stmt.executeQuery(
+                    "SELECT DATABASE(), VERSION()"
+            );
 
-            System.out.println("Connection Failed!");
+            if (rs.next()) {
+                System.out.println("Database: " + rs.getString(1));
+                System.out.println("MySQL Version: " + rs.getString(2));
+            }
+
+        } catch (Exception e) {
+            System.out.println("Connection failed!");
+            e.printStackTrace();
         }
     }
 }
