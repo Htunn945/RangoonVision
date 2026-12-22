@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<ScrollPane fx:id="rootPane" fitToHeight="true" fitToWidth="true" styleClass="base-scroll"
+            stylesheets="@../RVModel/desgin.css"
+            xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="Controller.DriverDashboardHomeController">
+    <content>
+        <AnchorPane maxHeight="Infinity" maxWidth="Infinity" styleClass="base-scroll">
+            <children>
+                <VBox spacing="25.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0"
+                      AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                    <padding>
+                        <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
+                    </padding>
+                    <children>
+                        <!-- Header -->
+                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                            <children>
+                                <VBox spacing="4.0">
+                                    <children>
+                                        <Label styleClass="title" text="Driver Control Center">
+                                            <font>
+                                                <Font name="System Bold" size="22.0" />
+                                            </font>
+                                        </Label>
+                                        <Label fx:id="lblStatusHint" styleClass="subtitle"
+                                               text="Manage your trip status and duty operations">
+                                            <font>
+                                                <Font size="12.0" />
+                                            </font>
+                                        </Label>
+                                    </children>
+                                </VBox>
+                                <Pane HBox.hgrow="ALWAYS" />
+                                <Label fx:id="lblStatusBadge" styleClass="stops-badge" text="YBS 58 · STOPPED" />
+                            </children>
+                        </HBox>
+
+                        <!-- Start Trip Card -->
+                        <VBox alignment="CENTER" maxWidth="Infinity" spacing="30.0"
+                              style="-fx-background-radius: 16; -fx-padding: 50;" styleClass="surface-card">
+                            <children>
+                                <VBox alignment="CENTER" spacing="8.0">
+                                    <children>
+                                        <Label styleClass="title" text="Trip Status Control">
+                                            <font>
+                                                <Font name="System Bold" size="20.0" />
+                                            </font>
+                                        </Label>
+                                        <Label styleClass="subtitle" text="Click 'Start Trip' to begin your route">
+                                            <font>
+                                                <Font size="13.0" />
+                                            </font>
+                                        </Label>
+                                    </children>
+                                </VBox>
+                                <HBox alignment="CENTER" spacing="25.0">
+                                    <children>
+                                        <Button fx:id="btnStart" onAction="#clickStart" prefHeight="60.0" prefWidth="220.0"
+                                                style="-fx-background-color: #16A34A; -fx-text-fill: #FFFFFF; -fx-background-radius: 12; -fx-cursor: hand;"
+                                                styleClass="start-btn" text="🚀 Start Trip">
+                                            <font>
+                                                <Font name="System Bold" size="16.0" />
+                                            </font>
+                                        </Button>
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+
+                        <!-- End Trip Card -->
+                        <VBox alignment="CENTER" maxWidth="Infinity" spacing="30.0"
+                              style="-fx-background-radius: 16; -fx-padding: 50;" styleClass="surface-card">
+                            <children>
+                                <VBox alignment="CENTER" spacing="8.0">
+                                    <children>
+                                        <Label styleClass="title" text="Trip Status Control">
+                                            <font>
+                                                <Font name="System Bold" size="20.0" />
+                                            </font>
+                                        </Label>
+                                        <Label styleClass="subtitle" text="Click 'End Trip' when you finish.">
+                                            <font>
+                                                <Font size="13.0" />
+                                            </font>
+                                        </Label>
+                                    </children>
+                                </VBox>
+                                <HBox alignment="CENTER" spacing="25.0">
+                                    <children>
+                                        <Button fx:id="btnEnd" onAction="#clickEnd" prefHeight="60.0" prefWidth="220.0"
+                                                style="-fx-background-color: #5B0E14; -fx-text-fill: #F1E194; -fx-background-radius: 12; -fx-cursor: hand;"
+                                                styleClass="end-btn" text="🛑 End Trip">
+                                            <font>
+                                                <Font name="System Bold" size="16.0" />
+                                            </font>
+                                        </Button>
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+                    </children>
+                </VBox>
+            </children>
+        </AnchorPane>
+    </content>
+</ScrollPane>

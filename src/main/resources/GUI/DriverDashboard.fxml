@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane fx:id="mainPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity"
+            prefHeight="700.0" prefWidth="1050.0" styleClass="page-root"
+            stylesheets="@../RVModel/desgin.css"
+            xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="Controller.DriverDashboardController">
+
+    <!-- Left Sidebar -->
+    <left>
+        <VBox prefHeight="700.0" prefWidth="223.0" styleClass="sidebar" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets bottom="22.0" left="20.0" right="20.0" top="26.0" />
+            </padding>
+            <children>
+                <AnchorPane prefHeight="110.0" prefWidth="216.0">
+                    <children>
+                        <ImageView fx:id="imgLogo" fitHeight="106.0" fitWidth="114.0" layoutX="-5.0" layoutY="-7.0"
+                                   pickOnBounds="true" preserveRatio="true">
+                            <image>
+                                <Image url="@../../resources/image/logo.jpg" />
+                            </image>
+                        </ImageView>
+                        <Label layoutX="122.0" layoutY="46.0" styleClass="vision" text="Vision">
+                            <font>
+                                <Font name="Felix Titling" size="24.0" />
+                            </font>
+                        </Label>
+                        <Label fx:id="lblLogoTitle1" layoutX="79.0" layoutY="21.0" styleClass="rangoon" text="Rangoon">
+                            <font>
+                                <Font name="Felix Titling" size="21.0" />
+                            </font>
+                        </Label>
+                        <Label layoutX="14.0" layoutY="87.0" styleClass="menu-header" text="Real-time bus tracking">
+                            <font>
+                                <Font size="10.0" />
+                            </font>
+                        </Label>
+                    </children>
+                </AnchorPane>
+
+                <Pane prefHeight="22.0" />
+                <Pane prefHeight="1.0" styleClass="sidebar-divider" />
+                <Pane prefHeight="20.0" />
+
+                <Label styleClass="menu-header" text="MENU">
+                    <font>
+                        <Font name="System Bold" size="9.0" />
+                    </font>
+                </Label>
+                <Pane prefHeight="8.0" />
+
+                <!-- Navigation -->
+                <VBox prefHeight="160.0" prefWidth="217.0" spacing="4.0">
+                    <children>
+                        <Button fx:id="btnHome" alignment="CENTER_LEFT" maxWidth="1.7693e+308" onAction="#clickHome"
+                                styleClass="nav-btn" text="Home">
+                            <font>
+                                <Font size="13.5" />
+                            </font>
+                        </Button>
+
+                        <Button fx:id="btnprofile" alignment="CENTER_LEFT" maxWidth="1.7693e+308" onAction="#clickprofile"
+                                styleClass="nav-btn" text="Profile">
+                            <font>
+                                <Font size="13.5" />
+                            </font>
+                        </Button>
+                    </children>
+                </VBox>
+
+                <Pane VBox.vgrow="ALWAYS" />
+
+                <!-- Account card -->
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="account-card">
+                    <children>
+                        <ImageView fx:id="ivDriverAvatar" fitHeight="46.0" fitWidth="46.0" pickOnBounds="true" preserveRatio="false">
+                            <clip>
+                                <Circle centerX="23.0" centerY="23.0" radius="23.0" />
+                            </clip>
+                            <image>
+                                <Image url="@../../resources/image/yangon.jpg" />
+                            </image>
+                        </ImageView>
+                        <VBox spacing="1">
+                            <children>
+                                <Label fx:id="lblAccountName" styleClass="account-name" text="DriverName">
+                                    <font>
+                                        <Font name="System Bold" size="11.5" />
+                                    </font>
+                                </Label>
+                                <Label fx:id="lblAccountRole" styleClass="account-role" text="Driver">
+                                    <font>
+                                        <Font size="10.0" />
+                                    </font>
+                                </Label>
+                            </children>
+                        </VBox>
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </left>
+
+    <!-- Center Dashboard Content Area -->
+    <center>
+        <ScrollPane fx:id="DriverControlPane" fitToWidth="true"
+                    style="-fx-background-color: transparent; -fx-background: transparent;"
+                    styleClass="base_scroll" BorderPane.alignment="CENTER">
+            <content>
+                <VBox spacing="25.0" styleClass="base-scroll">
+                    <padding>
+                        <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
+                    </padding>
+                    <children>
+                        <!-- Header Section -->
+                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                            <children>
+                                <VBox spacing="4.0">
+                                    <children>
+                                        <Label styleClass="title" text="Driver Control Center">
+                                            <font>
+                                                <Font name="System Bold" size="22.0" />
+                                            </font>
+                                        </Label>
+                                        <Label fx:id="lblTripStatusHint" styleClass="subtitle"
+                                               text="Manage your trip status and duty operations">
+                                            <font>
+                                                <Font size="12.0" />
+                                            </font>
+                                        </Label>
+                                    </children>
+                                </VBox>
+                                <Pane HBox.hgrow="ALWAYS" />
+                                <Label fx:id="lblActiveRouteBadge" styleClass="stops-badge" text="YBS 58 · STOPPED" />
+                            </children>
+                        </HBox>
+
+                        <!-- Start Trip Card -->
+                        <VBox alignment="CENTER" spacing="30.0" style="-fx-background-radius: 16; -fx-padding: 50;" styleClass="surface-card">
+                            <children>
+                                <VBox alignment="CENTER" spacing="8.0">
+                                    <children>
+                                        <Label styleClass="title" text="Trip Status Control">
+                                            <font>
+                                                <Font name="System Bold" size="20.0" />
+                                            </font>
+                                        </Label>
+                                        <Label styleClass="subtitle" text="Click 'Start Trip' to begin your route">
+                                            <font>
+                                                <Font size="13.0" />
+                                            </font>
+                                        </Label>
+                                    </children>
+                                </VBox>
+
+                                <HBox alignment="CENTER" spacing="25.0">
+                                    <children>
+                                        <Button fx:id="btnStart" onAction="#clickStart" prefHeight="60.0" prefWidth="220.0"
+                                                style="-fx-background-color: #16A34A; -fx-text-fill: #FFFFFF; -fx-background-radius: 12; -fx-cursor: hand;"
+                                                styleClass="start-btn" text="🚀 Start Trip">
+                                            <font>
+                                                <Font name="System Bold" size="16.0" />
+                                            </font>
+                                        </Button>
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+
+                        <!-- End Trip Card -->
+                        <VBox alignment="CENTER" spacing="30.0" style="-fx-background-radius: 16; -fx-padding: 50;" styleClass="surface-card">
+                            <children>
+                                <VBox alignment="CENTER" spacing="8.0">
+                                    <children>
+                                        <Label styleClass="title" text="Trip Status Control">
+                                            <font>
+                                                <Font name="System Bold" size="20.0" />
+                                            </font>
+                                        </Label>
+                                        <Label styleClass="subtitle" text="Click 'End Trip' when you finish.">
+                                            <font>
+                                                <Font size="13.0" />
+                                            </font>
+                                        </Label>
+                                    </children>
+                                </VBox>
+
+                                <HBox alignment="CENTER" spacing="25.0">
+                                    <children>
+                                        <Button fx:id="btnEnd" onAction="#clickEnd" prefHeight="60.0" prefWidth="220.0"
+                                                style="-fx-background-color: #5B0E14; -fx-text-fill: #F1E194; -fx-background-radius: 12; -fx-cursor: hand;"
+                                                styleClass="end-btn" text="🛑 End Trip">
+                                            <font>
+                                                <Font name="System Bold" size="16.0" />
+                                            </font>
+                                        </Button>
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+                    </children>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+</BorderPane>

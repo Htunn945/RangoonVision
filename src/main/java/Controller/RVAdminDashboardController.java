@@ -31,6 +31,7 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -39,9 +40,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Base64;
-import java.util.List;
 import java.util.Locale;
 
 public class RVAdminDashboardController {
@@ -92,6 +91,9 @@ public class RVAdminDashboardController {
 
     @FXML
     public void initialize() {
+        if (adminRoot != null) {
+            UserMainController.applyThemeTo(adminRoot, getClass());
+        }
         setupCanvasMap();
         startMotionLoop();
 
@@ -138,6 +140,14 @@ public class RVAdminDashboardController {
         moveTimer.start();
     }
 
+    private URL resolveFxml(String primaryPath, String fallbackPath) {
+        URL url = getClass().getResource(primaryPath);
+        if (url == null && fallbackPath != null) {
+            url = getClass().getResource(fallbackPath);
+        }
+        return url;
+    }
+
     @FXML
     private void handleOpenDualDemo(ActionEvent event) {
         try {
@@ -147,7 +157,20 @@ public class RVAdminDashboardController {
 
             closeExistingDemoStages();
 
-            Parent driverRoot = FXMLLoader.load(getClass().getResource("/GUI/RVDriverDashboard.fxml"));
+            URL driverUrl = resolveFxml("/GUI/DriverDashboard.fxml", "/view/DriverDashboard.fxml");
+            if (driverUrl == null) {
+                setStatus("DriverDashboard.fxml not found in /GUI or /view.", "#F87171");
+                return;
+            }
+
+            URL userUrl = resolveFxml("/GUI/UserDashboard.fxml", "/GUI/UserMain.fxml");
+            if (userUrl == null) {
+                setStatus("UserDashboard.fxml / UserMain.fxml not found in /GUI.", "#F87171");
+                return;
+            }
+
+            Parent driverRoot = FXMLLoader.load(driverUrl);
+            UserMainController.applyThemeTo(driverRoot, getClass());
             Stage driverStage = new Stage();
             driverStage.setTitle("Rangoon Vision • DRIVER CONSOLE");
             driverStage.setScene(new Scene(driverRoot));
@@ -159,7 +182,12 @@ public class RVAdminDashboardController {
             driverStage.show();
             activeDriverStage = driverStage;
 
-            Parent userRoot = FXMLLoader.load(getClass().getResource("/GUI/RVUserDashboard.fxml"));
+            FXMLLoader userLoader = new FXMLLoader(userUrl);
+            Parent userRoot = userLoader.load();
+            if (userLoader.getController() instanceof UserMainController userCtrl) {
+                userCtrl.setLoggedInUser(SessionManager.getCurrentUsername());
+            }
+            UserMainController.applyThemeTo(userRoot, getClass());
             Stage userStage = new Stage();
             userStage.setTitle("Rangoon Vision • PASSENGER LIVE MAP");
             userStage.setScene(new Scene(userRoot));
@@ -213,6 +241,7 @@ public class RVAdminDashboardController {
     private void handleLogout(ActionEvent event) {
         if (moveTimer != null) moveTimer.stop();
         closeExistingDemoStages();
+        SessionManager.clear();
         Node source = (event != null && event.getSource() instanceof Node n) ? n : adminRoot;
         visualHelper.smoothSwitchRoot(
                 source,

@@ -31,6 +31,10 @@ public class SessionManager {
         return currentUserId > 0;
     }
 
+    public static boolean isDriver() {
+        return currentRole != null && currentRole.trim().equalsIgnoreCase("DRIVER");
+    }
+
     public static int getCurrentUserId() {
         return currentUserId;
     }

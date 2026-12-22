@@ -567,7 +567,8 @@ public class RVLoginController {
                 ? authUser.email()
                 : authUser.name().trim();
 
-        SessionManager.setSession(authUser.userId(), displayUsername, normalizedRole);
+        // Authentication only: never auto-start bus_live_status on login.
+        SessionManager.setSession(authUser.userId(), displayUsername, authUser.email(), normalizedRole);
 
         String targetFxml;
         switch (normalizedRole) {
@@ -579,9 +580,12 @@ public class RVLoginController {
                 }
             }
             case "DRIVER" -> {
-                targetFxml = "/GUI/RVDriverDashboard.fxml";
+                targetFxml = "/GUI/DriverDashboard.fxml";
                 if (getClass().getResource(targetFxml) == null) {
-                    showError("DRIVER verified, but /GUI/RVDriverDashboard.fxml was not found.");
+                    targetFxml = "/view/DriverDashboard.fxml";
+                }
+                if (getClass().getResource(targetFxml) == null) {
+                    showError("DRIVER verified, but DriverDashboard.fxml was not found.");
                     return;
                 }
             }

@@ -103,8 +103,8 @@ public class UserMainController implements Initializable {
     @FXML private VBox vboxTimelineStops;
     @FXML private VBox upcomingBusesContainer;
 
-    private boolean isDark = false;
     private static boolean currentDarkMode = false;
+    private boolean isDark = currentDarkMode;
     private Node defaultHomePane;
     private List<Button> navButtons;
 
@@ -114,8 +114,8 @@ public class UserMainController implements Initializable {
 
     private String activeRouteNo = "58";
     private String activeRouteName = "Thakhin Mya Park → Botataung";
-    private String activeDriverState = "STOPPED";
-    private double activeProgress = 0.0;
+    private volatile String activeDriverState = "STOPPED";
+    private volatile double activeProgress = 0.0;
     private final double secondsPerStop = 4.0;
     private String activeSearchQuery = "";
 
@@ -178,7 +178,7 @@ public class UserMainController implements Initializable {
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     String dbName = rs.getString("name");
-                    SessionManager.setSession(userId, dbName, SessionManager.getCurrentRole());
+                    SessionManager.setSession(userId, dbName, SessionManager.getCurrentEmail(), SessionManager.getCurrentRole());
                     setLoggedInUser(dbName);
                     return;
                 }
@@ -293,7 +293,7 @@ public class UserMainController implements Initializable {
 
     @FXML
     void clickmode(ActionEvent event) {
-        isDark = !isDark;
+        isDark = !currentDarkMode;
         currentDarkMode = isDark;
 
         URL lightRes = getClass().getResource("/RVModel/desgin.css");
@@ -368,7 +368,7 @@ public class UserMainController implements Initializable {
             return;
         }
 
-        String normalizedQuery = q.replace("ybs", "").trim();
+        String normalizedQuery = normalizeRouteNo(q).toLowerCase(Locale.ROOT);
         UpcomingBusItem matchedRoute = null;
 
         for (UpcomingBusItem item : upcomingList) {
@@ -400,10 +400,10 @@ public class UserMainController implements Initializable {
     }
 
     private void selectRoute(UpcomingBusItem item) {
-        activeRouteNo = item.routeNo();
+        activeRouteNo = normalizeRouteNo(item.routeNo());
         activeRouteName = item.routeName().isEmpty() ? ("YBS " + activeRouteNo + " Route") : item.routeName();
-        activeDriverState = item.state();
-        activeProgress = item.progress();
+        activeDriverState = normalizeDriverState(item.state());
+        activeProgress = clamp01(item.progress());
         rebuildActiveRouteStops();
         updateHeroCard();
         renderTimelineStops();
@@ -429,6 +429,11 @@ public class UserMainController implements Initializable {
 
     @Override
     public void initialize(URL arg0, ResourceBundle arg1) {
+        isDark = currentDarkMode;
+        if (btnmode != null) {
+            btnmode.setText(isDark ? "☀ Light" : "☀ Dark");
+        }
+
         defaultHomePane = mainPane.getCenter();
         if (defaultHomePane instanceof Parent homeParent) applyCurrentTheme(homeParent);
         applyCurrentTheme(mainPane);
@@ -545,7 +550,7 @@ public class UserMainController implements Initializable {
             header.getChildren().addAll(titleBox, headerSpacer, btnCloseTop);
 
             int count = Math.max(2, activeRouteStops.size());
-            double canvasW = Math.max(1112.0, count * 76.0);
+            double canvasW = Math.max(1112.0, count * 92.0);
             modalMapCanvas = new Canvas(canvasW, 430.0);
 
             StackPane canvasHolder = new StackPane(modalMapCanvas);
@@ -661,44 +666,65 @@ public class UserMainController implements Initializable {
     }
 
     private void syncStatusFromDb() {
-        upcomingList.clear();
+        List<UpcomingBusItem> fetched = new ArrayList<>();
+        String targetRoute = normalizeRouteNo(activeRouteNo);
+
         String sql = "SELECT route_no, route_name, driver_state, progress FROM bus_live_status ORDER BY updated_at DESC";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            boolean pickedMain = false;
+
+            UpcomingBusItem chosen = null;
             while (rs.next()) {
-                String rNo = safe(rs.getString("route_no"));
+                String rNo = normalizeRouteNo(rs.getString("route_no"));
                 String rName = safe(rs.getString("route_name"));
-                String st = safe(rs.getString("driver_state")).toUpperCase(Locale.ROOT);
-                double prog = rs.getDouble("progress");
+                String st = normalizeDriverState(rs.getString("driver_state"));
+                double prog = clamp01(rs.getDouble("progress"));
                 int etaMin = "RUNNING".equals(st)
                         ? Math.max(1, (int) Math.ceil(((1.0 - prog) * Math.max(1, activeRouteStops.size() - 1) * secondsPerStop) / 60.0))
                         : 0;
 
-                upcomingList.add(new UpcomingBusItem(rNo, rName, st, prog, etaMin));
+                UpcomingBusItem item = new UpcomingBusItem(rNo, rName, st, prog, etaMin);
+                fetched.add(item);
 
-                if (!pickedMain && ("RUNNING".equals(st) || "58".equals(rNo))) {
-                    activeRouteNo = rNo;
-                    activeRouteName = rName.isEmpty() ? "Thakhin Mya Park Loop" : rName;
-                    activeDriverState = st;
-                    if ("STOPPED".equals(st)) {
-                        activeProgress = 1.0;
-                    } else if ("RUNNING".equals(st) && activeProgress >= 1.0) {
-                        activeProgress = 0.0;
-                    }
-                    pickedMain = "RUNNING".equals(st);
+                if (rNo.equals(targetRoute)) {
+                    chosen = item;
+                } else if (chosen == null && ("RUNNING".equals(st) || "58".equals(rNo))) {
+                    chosen = item;
                 }
             }
-        } catch (SQLException ignored) {
-        }
 
-        if (upcomingList.isEmpty()) {
-            upcomingList.add(new UpcomingBusItem("58", "Thakhin Mya Park Loop", activeDriverState, activeProgress, 5));
+            upcomingList.clear();
+            upcomingList.addAll(fetched);
+
+            if (chosen != null) {
+                String prevState = activeDriverState;
+                activeRouteNo = chosen.routeNo();
+                if (!chosen.routeName().isEmpty()) {
+                    activeRouteName = chosen.routeName();
+                }
+                activeDriverState = chosen.state();
+
+                if ("RUNNING".equals(chosen.state())) {
+                    if (!"RUNNING".equals(prevState) || (chosen.progress() == 0.0 && activeProgress >= 0.99)) {
+                        activeProgress = chosen.progress();
+                    }
+                } else {
+                    activeProgress = "STOPPED".equals(chosen.state()) ? 1.0 : chosen.progress();
+                }
+            } else {
+                activeDriverState = "STOPPED";
+            }
+        } catch (SQLException e) {
+            activeDriverState = "STOPPED";
+            if (upcomingList.isEmpty()) {
+                upcomingList.add(new UpcomingBusItem(targetRoute, activeRouteName, "STOPPED", activeProgress, 0));
+            }
         }
     }
 
     private void startSimulationLoop() {
+        stopSimulationLoop();
         simTimer = new AnimationTimer() {
             @Override
             public void handle(long now) {
@@ -708,11 +734,17 @@ public class UserMainController implements Initializable {
                 }
                 double dt = (now - lastNanos) / 1_000_000_000.0;
                 lastNanos = now;
+                if (dt > 0.25) dt = 0.25;
 
-                if ("RUNNING".equalsIgnoreCase(activeDriverState) && activeRouteStops.size() > 1) {
+                boolean isRunning = "RUNNING".equals(activeDriverState);
+                if (isRunning && activeRouteStops.size() > 1) {
                     double totalSec = (activeRouteStops.size() - 1) * secondsPerStop;
                     activeProgress += dt / totalSec;
-                    if (activeProgress >= 1.0) activeProgress = 0.0;
+                    if (activeProgress >= 1.0) {
+                        activeProgress = 0.0;
+                    }
+                } else if ("STOPPED".equals(activeDriverState)) {
+                    activeProgress = 1.0;
                 }
 
                 redrawAllMaps();
@@ -728,6 +760,13 @@ public class UserMainController implements Initializable {
         simTimer.start();
     }
 
+    private void stopSimulationLoop() {
+        if (simTimer != null) {
+            simTimer.stop();
+            simTimer = null;
+        }
+    }
+
     private void startStatusPoller() {
         stopPoller();
         poller = Executors.newSingleThreadScheduledExecutor(r -> {
@@ -740,6 +779,7 @@ public class UserMainController implements Initializable {
             Platform.runLater(() -> {
                 updateHeroCard();
                 renderUpcomingBuses();
+                redrawAllMaps();
             });
         }, 1500L, 1500L, TimeUnit.MILLISECONDS);
     }
@@ -752,7 +792,7 @@ public class UserMainController implements Initializable {
     }
 
     private void stopTimers() {
-        if (simTimer != null) simTimer.stop();
+        stopSimulationLoop();
         stopPoller();
     }
 
@@ -762,14 +802,15 @@ public class UserMainController implements Initializable {
         if (lblDetailSubtitle != null) lblDetailSubtitle.setText("YBS " + activeRouteNo + "  ·  " + activeRouteName);
         if (lblStopsCount != null) lblStopsCount.setText(activeRouteStops.size() + " stops");
 
-        if (lblActiveStatus != null) lblActiveStatus.setText(activeDriverState);
+        String state = normalizeDriverState(activeDriverState);
+        if (lblActiveStatus != null) lblActiveStatus.setText(state);
         if (lblLiveBadge != null) {
-            lblLiveBadge.setText("RUNNING".equalsIgnoreCase(activeDriverState) ? "LIVE" : activeDriverState);
+            lblLiveBadge.setText("RUNNING".equals(state) ? "LIVE" : state);
         }
 
         if (lblActiveEta != null) {
-            if (!"RUNNING".equalsIgnoreCase(activeDriverState)) {
-                lblActiveEta.setText("MAINTENANCE".equalsIgnoreCase(activeDriverState) ? "HOLD" : "END");
+            if (!"RUNNING".equals(state)) {
+                lblActiveEta.setText("MAINTENANCE".equals(state) ? "HOLD" : "END");
             } else {
                 double remStops = Math.max(0.0, (1.0 - activeProgress) * Math.max(1, activeRouteStops.size() - 1));
                 int etaSec = (int) Math.round(remStops * secondsPerStop);
@@ -785,6 +826,7 @@ public class UserMainController implements Initializable {
         vboxTimelineStops.getChildren().clear();
 
         double currentPos = activeProgress * Math.max(1, activeRouteStops.size() - 1);
+        boolean isRunning = "RUNNING".equals(activeDriverState);
 
         for (BusStopRow s : activeRouteStops) {
             String hay = (s.name() + " " + s.address()).toLowerCase(Locale.ROOT);
@@ -797,35 +839,36 @@ public class UserMainController implements Initializable {
             if (diff < 0) diff += Math.max(1, activeRouteStops.size() - 1);
 
             String etaLabel;
-            if (!"RUNNING".equalsIgnoreCase(activeDriverState)) {
-                etaLabel = activeDriverState;
-            } else if (diff < 0.75) {
-                etaLabel = "NOW";
+            if (!isRunning) {
+                etaLabel = "MAINTENANCE".equals(activeDriverState) ? "HOLD" : "STOPPED";
+            } else if (Math.abs(diff) < 0.75) {
+                etaLabel = "LIVE";
             } else {
                 int sec = (int) Math.round(diff * secondsPerStop);
-                etaLabel = sec >= 60 ? ((sec / 60) + "m " + (sec % 60) + "s") : (sec + "s");
+                etaLabel = sec >= 60 ? ((sec / 60) + "m") : (sec + "s");
             }
 
-            HBox row = new HBox(8.0);
+            HBox row = new HBox(10.0);
             row.setAlignment(Pos.CENTER_LEFT);
-            row.setPadding(new Insets(4.0, 6.0, 4.0, 6.0));
+            row.setPadding(new Insets(6.0, 10.0, 6.0, 10.0));
 
-            Label idxLbl = new Label("#" + s.order());
-            idxLbl.setPrefWidth(32.0);
-            idxLbl.setStyle("-fx-font-weight: bold; -fx-text-fill: #F39838;");
+            Label lblOrder = new Label(String.format(Locale.US, "%02d", s.order()));
+            lblOrder.setStyle("-fx-text-fill: #60A5FA; -fx-font-weight: bold; -fx-font-size: 11px;");
 
-            VBox nameBox = new VBox(1.0);
-            HBox.setHgrow(nameBox, Priority.ALWAYS);
-            Label nLbl = new Label(s.name());
-            nLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 11.5px;");
-            Label aLbl = new Label(s.address());
-            aLbl.setStyle("-fx-font-size: 10px; -fx-opacity: 0.75;");
-            nameBox.getChildren().addAll(nLbl, aLbl);
+            VBox info = new VBox(1.0);
+            HBox.setHgrow(info, Priority.ALWAYS);
+            Label name = new Label(s.name());
+            name.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 12px; -fx-font-weight: bold;");
+            Label addr = new Label(s.address());
+            addr.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 10.5px;");
+            info.getChildren().addAll(name, addr);
 
-            Label etaLbl = new Label(etaLabel);
-            etaLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 10.5px; -fx-text-fill: #4ADE80;");
+            Label eta = new Label(etaLabel);
+            eta.setStyle(isRunning
+                    ? "-fx-text-fill: #4ADE80; -fx-font-size: 11px; -fx-font-weight: bold;"
+                    : "-fx-text-fill: #F39838; -fx-font-size: 11px; -fx-font-weight: bold;");
 
-            row.getChildren().addAll(idxLbl, nameBox, etaLbl);
+            row.getChildren().addAll(lblOrder, info, eta);
             vboxTimelineStops.getChildren().add(row);
         }
     }
@@ -834,139 +877,114 @@ public class UserMainController implements Initializable {
         if (upcomingBusesContainer == null) return;
         upcomingBusesContainer.getChildren().clear();
 
-        List<UpcomingBusItem> filtered = new ArrayList<>();
         for (UpcomingBusItem item : upcomingList) {
-            String rNo = item.routeNo().toLowerCase(Locale.ROOT);
-            String rName = item.routeName().toLowerCase(Locale.ROOT);
-            String q = activeSearchQuery.replace("ybs", "").trim();
-            if (activeSearchQuery.isEmpty()
-                    || rNo.contains(q)
-                    || rName.contains(activeSearchQuery)
-                    || ("ybs " + rNo).contains(activeSearchQuery)) {
-                filtered.add(item);
+            if (!activeSearchQuery.isEmpty()) {
+                String hay = (item.routeNo() + " " + item.routeName() + " " + item.state()).toLowerCase(Locale.ROOT);
+                if (!hay.contains(activeSearchQuery)) continue;
             }
-        }
-        if (filtered.isEmpty()) {
-            filtered.add(new UpcomingBusItem(activeRouteNo, activeRouteName, activeDriverState, activeProgress, 5));
-        }
 
-        for (UpcomingBusItem item : filtered) {
             HBox card = new HBox(10.0);
             card.setAlignment(Pos.CENTER_LEFT);
-            card.setPadding(new Insets(8.0, 10.0, 8.0, 10.0));
-            boolean isSelected = item.routeNo().equalsIgnoreCase(activeRouteNo);
-            card.setStyle(isSelected
-                    ? "-fx-background-color: rgba(243, 152, 56, 0.14); -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #F39838; -fx-cursor: hand;"
-                    : "-fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: rgba(243, 152, 56, 0.25); -fx-cursor: hand;");
-
-            Label rNo = new Label("YBS " + item.routeNo());
-            rNo.setStyle("-fx-font-weight: bold; -fx-text-fill: #F39838;");
-
-            VBox mid = new VBox(1.0);
-            HBox.setHgrow(mid, Priority.ALWAYS);
-            Label rName = new Label(item.routeName());
-            rName.setStyle("-fx-font-size: 11.5px; -fx-font-weight: bold;");
-            Label rState = new Label("State: " + item.state());
-            rState.setStyle("-fx-font-size: 10px; -fx-opacity: 0.8;");
-            mid.getChildren().addAll(rName, rState);
-
-            Label eta = new Label("RUNNING".equalsIgnoreCase(item.state()) ? (item.etaMinutes() + " min") : item.state());
-            eta.setStyle("-fx-font-weight: bold; -fx-font-size: 11px;");
-
-            Region spacer = new Region();
-            card.getChildren().addAll(rNo, mid, spacer, eta);
+            card.setPadding(new Insets(8.0, 12.0, 8.0, 12.0));
+            card.setStyle("-fx-background-color: rgba(15, 23, 42, 0.72); -fx-background-radius: 10; -fx-cursor: hand;");
             card.setOnMouseClicked(e -> selectRoute(item));
+
+            Label badge = new Label("YBS " + item.routeNo());
+            badge.setStyle("-fx-text-fill: #F39838; -fx-font-weight: bold; -fx-font-size: 12px;");
+
+            VBox info = new VBox(1.0);
+            HBox.setHgrow(info, Priority.ALWAYS);
+            Label title = new Label(item.routeName().isEmpty() ? ("YBS " + item.routeNo() + " Route") : item.routeName());
+            title.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 12px; -fx-font-weight: bold;");
+            Label state = new Label(item.state());
+            state.setStyle("RUNNING".equals(item.state())
+                    ? "-fx-text-fill: #4ADE80; -fx-font-size: 10.5px;"
+                    : "-fx-text-fill: #94A3B8; -fx-font-size: 10.5px;");
+            info.getChildren().addAll(title, state);
+
+            Label eta = new Label("RUNNING".equals(item.state()) ? (item.etaMinutes() + " min") : "IDLE");
+            eta.setStyle("-fx-text-fill: #E2E8F0; -fx-font-size: 11px; -fx-font-weight: bold;");
+
+            card.getChildren().addAll(badge, info, eta);
             upcomingBusesContainer.getChildren().add(card);
         }
     }
 
     private void redrawAllMaps() {
-        drawMiniMap(miniMapCanvas);
+        if (miniMapCanvas != null) {
+            drawPointToPointRouteMap(miniMapCanvas);
+        }
         if (modalMapCanvas != null) {
             drawPointToPointRouteMap(modalMapCanvas);
         }
     }
 
-    private void drawMiniMap(Canvas canvas) {
-        if (canvas == null || activeRouteStops.size() < 2) return;
-        double w = canvas.getWidth();
-        double h = canvas.getHeight();
-        GraphicsContext gc = canvas.getGraphicsContext2D();
-
-        LinearGradient bg = new LinearGradient(
-                0, 0, w, h, false, CycleMethod.NO_CYCLE,
-                new Stop(0, isDark ? Color.web("#040B18") : Color.web("#0B162C")),
-                new Stop(1, isDark ? Color.web("#0A1D3D") : Color.web("#13294B"))
-        );
-        gc.setFill(bg);
-        gc.fillRect(0, 0, w, h);
-
-        gc.setStroke(Color.rgb(148, 163, 184, 0.09));
-        gc.setLineWidth(1.0);
-        for (double x = 0; x < w; x += 28) gc.strokeLine(x, 0, x, h);
-        for (double y = 0; y < h; y += 28) gc.strokeLine(0, y, w, y);
-
-        int n = activeRouteStops.size() - 1;
-        double[] xs = new double[n + 1];
-        double[] ys = new double[n + 1];
-        for (int i = 0; i <= n; i++) {
-            double t = (double) i / n;
-            xs[i] = 24 + t * (w - 48);
-            ys[i] = h * 0.52 + Math.sin(t * Math.PI * 2.4) * (h * 0.22);
-        }
-
-        gc.setStroke(Color.rgb(148, 163, 184, 0.45));
-        gc.setLineWidth(3.0);
-        gc.strokePolyline(xs, ys, n + 1);
-
-        double pos = Math.max(0.0, Math.min(1.0, activeProgress)) * n;
-        int idx = Math.min(n - 1, (int) Math.floor(pos));
-        double frac = pos - idx;
-        double busX = xs[idx] + (xs[idx + 1] - xs[idx]) * frac;
-        double busY = ys[idx] + (ys[idx + 1] - ys[idx]) * frac;
-
-        gc.setFill(Color.web("#F39838"));
-        gc.fillOval(busX - 6, busY - 6, 12, 12);
-    }
-
     private void drawPointToPointRouteMap(Canvas canvas) {
-        if (canvas == null || activeRouteStops.size() < 2) return;
+        if (canvas == null) return;
         double w = canvas.getWidth();
         double h = canvas.getHeight();
-        GraphicsContext gc = canvas.getGraphicsContext2D();
+        if (w <= 20 || h <= 20) return;
 
-        gc.setFill(Color.web("#050E1F"));
+        GraphicsContext gc = canvas.getGraphicsContext2D();
+        LinearGradient bgGrad = new LinearGradient(
+                0, 0, 0, h, false, CycleMethod.NO_CYCLE,
+                new Stop(0, Color.web("#061022")),
+                new Stop(1, Color.web("#0B1B36"))
+        );
+        gc.setFill(bgGrad);
         gc.fillRect(0, 0, w, h);
 
-        int n = activeRouteStops.size();
+        int count = Math.max(2, activeRouteStops.size());
         double padX = 56.0;
-        double stepX = (w - padX * 2) / Math.max(1, n - 1);
-        double midY = h * 0.5;
-
-        double[] xs = new double[n];
-        double[] ys = new double[n];
-        for (int i = 0; i < n; i++) {
-            xs[i] = padX + i * stepX;
-            ys[i] = midY + ((i % 2 == 0) ? -28.0 : 28.0);
-        }
+        double lineY = h * 0.56;
+        double usableW = Math.max(40.0, w - padX * 2.0);
+        double stepX = usableW / (count - 1);
 
         gc.setStroke(Color.web("#334155"));
-        gc.setLineWidth(4.0);
-        gc.strokePolyline(xs, ys, n);
+        gc.setLineWidth(5.0);
+        gc.strokeLine(padX, lineY, padX + usableW, lineY);
 
-        double pos = Math.max(0.0, Math.min(1.0, activeProgress)) * (n - 1);
-        int busIdx = (int) Math.round(pos);
+        double busX = padX + usableW * clamp01(activeProgress);
+        gc.setStroke("RUNNING".equals(activeDriverState) ? Color.web("#4ADE80") : Color.web("#F39838"));
+        gc.setLineWidth(5.0);
+        gc.strokeLine(padX, lineY, busX, lineY);
 
-        gc.setFont(Font.font("System", FontWeight.BOLD, 10));
-        for (int i = 0; i < n; i++) {
-            boolean passed = i < busIdx;
-            boolean current = i == busIdx;
-            gc.setFill(current ? Color.web("#F39838") : (passed ? Color.web("#4ADE80") : Color.web("#60A5FA")));
-            gc.fillOval(xs[i] - 6, ys[i] - 6, 12, 12);
-
-            gc.setFill(Color.web("#E2E8F0"));
-            gc.fillText("#" + activeRouteStops.get(i).order(), xs[i] - 10, ys[i] - 16);
+        for (int i = 0; i < count; i++) {
+            double x = padX + i * stepX;
+            boolean passed = x <= busX;
+            gc.setFill(passed ? Color.web("#60A5FA") : Color.web("#94A3B8"));
+            gc.fillOval(x - 4.5, lineY - 4.5, 9, 9);
         }
+
+        gc.setFill("RUNNING".equals(activeDriverState) ? Color.web("#22C55E") : Color.web("#F59E0B"));
+        gc.fillOval(busX - 10, lineY - 10, 20, 20);
+        gc.setStroke(Color.WHITE);
+        gc.setLineWidth(2.0);
+        gc.strokeOval(busX - 10, lineY - 10, 20, 20);
+
+        gc.setFont(Font.font("System", FontWeight.BOLD, 12));
+        gc.setFill(Color.web("#F1E194"));
+        gc.fillText("YBS " + activeRouteNo + " • " + activeDriverState, 16, 26);
+    }
+
+    private String normalizeRouteNo(String raw) {
+        if (raw == null) return "58";
+        String cleaned = raw.trim().toUpperCase(Locale.ROOT).replace("YBS", "").trim();
+        return cleaned.isEmpty() ? "58" : cleaned;
+    }
+
+    private String normalizeDriverState(String raw) {
+        if (raw == null || raw.isBlank()) return "STOPPED";
+        String up = raw.trim().toUpperCase(Locale.ROOT);
+        if ("RUNNING".equals(up) || "MAINTENANCE".equals(up) || "STOPPED".equals(up)) {
+            return up;
+        }
+        return "STOPPED";
+    }
+
+    private double clamp01(double v) {
+        if (Double.isNaN(v) || Double.isInfinite(v)) return 0.0;
+        return Math.max(0.0, Math.min(1.0, v));
     }
 
     private String safe(String s) {

@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.text.Font?>
+
+<ScrollPane fx:id="rootPane" fitToHeight="true" fitToWidth="true" prefHeight="762.0" prefWidth="873.0"
+            styleClass="base-scroll" stylesheets="@../RVModel/desgin.css"
+            xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="Controller.DriverProfileController">
+    <content>
+        <AnchorPane maxHeight="Infinity" maxWidth="Infinity" prefHeight="862.0" prefWidth="847.0" styleClass="base-scroll">
+            <children>
+                <VBox spacing="4" AnchorPane.leftAnchor="26.0" AnchorPane.rightAnchor="26.0" AnchorPane.topAnchor="26.0">
+                    <children>
+                        <Label styleClass="title" text="Driver Profile">
+                            <font>
+                                <Font name="System Bold" size="22.0" />
+                            </font>
+                        </Label>
+                        <Label styleClass="subtitle" text="View your official credentials and update your contact email">
+                            <font>
+                                <Font size="12.0" />
+                            </font>
+                        </Label>
+                    </children>
+                </VBox>
+
+                <VBox spacing="20" styleClass="surface-card"
+                      AnchorPane.bottomAnchor="30.0" AnchorPane.leftAnchor="26.0"
+                      AnchorPane.rightAnchor="26.0" AnchorPane.topAnchor="92.0">
+                    <padding>
+                        <Insets bottom="30.0" left="30.0" right="30.0" top="30.0" />
+                    </padding>
+                    <children>
+                        <HBox alignment="CENTER_LEFT" spacing="20">
+                            <children>
+                                <ImageView fx:id="ivProfileAvatar" fitHeight="75.0" fitWidth="75.0"
+                                           pickOnBounds="true" preserveRatio="false">
+                                    <clip>
+                                        <Circle centerX="37.5" centerY="37.5" radius="37.5" />
+                                    </clip>
+                                    <image>
+                                        <Image url="@../../resources/image/yangon.jpg" />
+                                    </image>
+                                </ImageView>
+                                <VBox spacing="4">
+                                    <children>
+                                        <Label fx:id="lblDriverName" text="U Ba Tun">
+                                            <font>
+                                                <Font name="System Bold" size="18.0" />
+                                            </font>
+                                        </Label>
+                                        <Label fx:id="lblDriverRole" styleClass="subtitle" text="Senior Bus Driver (YBS 58)">
+                                            <font>
+                                                <Font size="12.0" />
+                                            </font>
+                                        </Label>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </HBox>
+
+                        <Pane prefHeight="1" styleClass="sidebar-divider" />
+
+                        <VBox spacing="15">
+                            <children>
+                                <VBox spacing="5">
+                                    <children>
+                                        <Label styleClass="subtitle" text="Driver License Number">
+                                            <font>
+                                                <Font name="System Bold" size="12.0" />
+                                            </font>
+                                        </Label>
+                                        <TextField fx:id="txtLicenseNo" editable="false" maxWidth="Infinity"
+                                                   prefHeight="44.0" promptText="DL-98765432" styleClass="profile-input" />
+                                    </children>
+                                </VBox>
+
+                                <VBox spacing="5">
+                                    <children>
+                                        <Label styleClass="subtitle" text="National ID / NRC">
+                                            <font>
+                                                <Font name="System Bold" size="12.0" />
+                                            </font>
+                                        </Label>
+                                        <TextField fx:id="txtNrc" editable="false" maxWidth="Infinity"
+                                                   prefHeight="42.0" promptText="12/MaGaTa(Na)123456" styleClass="profile-input" />
+                                    </children>
+                                </VBox>
+
+                                <VBox spacing="5">
+                                    <children>
+                                        <Label styleClass="subtitle" text="Phone Number">
+                                            <font>
+                                                <Font name="System Bold" size="12.0" />
+                                            </font>
+                                        </Label>
+                                        <TextField fx:id="txtPhone" editable="false" maxWidth="Infinity"
+                                                   prefHeight="42.0" promptText="+95 9 123 456 789" styleClass="profile-input" />
+                                    </children>
+                                </VBox>
+
+                                <VBox spacing="5">
+                                    <children>
+                                        <Label text="Email Address">
+                                            <font>
+                                                <Font name="System Bold" size="12.0" />
+                                            </font>
+                                        </Label>
+                                        <TextField fx:id="txtEmail" maxWidth="Infinity" prefHeight="42.0"
+                                                   promptText="Enter your email (eg. batun.driver@gmail.com)"
+                                                   styleClass="profile-input" />
+                                    </children>
+                                </VBox>
+                            </children>
+                        </VBox>
+
+                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                            <children>
+                                <Button fx:id="btnSaveEmail" onAction="#handleSaveEmail"
+                                        styleClass="profile-save-btn" text="Save Email Changes">
+                                    <font>
+                                        <Font name="System Bold" size="12.0" />
+                                    </font>
+                                </Button>
+                                <Label fx:id="lblFeedback" styleClass="subtitle" text="" />
+                            </children>
+                        </HBox>
+
+                        <Pane prefHeight="1" styleClass="sidebar-divider" />
+
+                        <HBox alignment="CENTER_LEFT">
+                            <children>
+                                <Button fx:id="logoutBtn" onAction="#handleLogout"
+                                        style="-fx-background-color: #5B0E14; -fx-text-fill: #F1E194; -fx-background-radius: 8; -fx-cursor: hand; -fx-padding: 10 20;"
+                                        styleClass="logoutbtn" text="🚪 Log Out">
+                                    <font>
+                                        <Font name="System Bold" size="13.0" />
+                                    </font>
+                                </Button>
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
+            </children>
+        </AnchorPane>
+    </content>
+</ScrollPane>
